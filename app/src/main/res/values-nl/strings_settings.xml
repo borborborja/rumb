@@ -53,6 +53,8 @@
     <string name="settings_sync_endurain">Endurain</string>
     <string name="settings_sync_server_label">Server (https://…)</string>
     <string name="settings_sync_api_key_label">API-sleutel (scope activities:upload)</string>
+    <string name="settings_sync_save_error">Opslaan mislukt. Controleer het HTTPS-adres en de beveiligingsinstellingen van je apparaat.</string>
+    <string name="settings_secure_store_error">Beveiligde opslag is niet beschikbaar.</string>
     <string name="settings_sync_saved_testing">Opgeslagen. Verbinding testen…</string>
     <string name="settings_sync_connected">Verbonden ✓ (%1$s activiteiten op de server)</string>
     <string name="settings_error">Fout: %1$s</string>

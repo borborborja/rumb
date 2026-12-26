@@ -45,15 +45,15 @@ object DebugLog {
         add('E', sub, msg + (tr?.let { "\n" + Log.getStackTraceString(it) } ?: ""))
 
     private fun add(level: Char, sub: String, msg: String) {
-        val line = "${fmt.format(Date())} $level/$sub: $msg"
+        val safe = DiagnosticText.redact(msg)
         synchronized(lock) {
-            buffer.addLast(line)
+            buffer.addLast("${fmt.format(Date())} $level/$sub: $safe")
             while (buffer.size > MAX) buffer.removeFirst()
         }
         val prio = when (level) {
             'E' -> Log.ERROR; 'W' -> Log.WARN; 'D' -> Log.DEBUG; else -> Log.INFO
         }
-        runCatching { Log.println(prio, "$TAG.$sub", msg) }
+        runCatching { Log.println(prio, "$TAG.$sub", safe) }
     }
 
     /** Our own recorded events, newest last. */
@@ -69,6 +69,6 @@ object DebugLog {
         val proc = Runtime.getRuntime().exec(
             arrayOf("logcat", "-d", "-v", "time", "--pid=${Process.myPid()}"),
         )
-        proc.inputStream.bufferedReader().use { it.readText() }
-    }.getOrElse { "logcat no disponible (${it.message}). Events propis:\n\n${snapshot()}" }
+        proc.inputStream.bufferedReader().useLines { lines -> lines.joinToString("\n", transform = DiagnosticText::redact) }
+    }.getOrElse { "logcat no disponible (${it.javaClass.simpleName}). Events propis:\n\n${snapshot()}" }
 }

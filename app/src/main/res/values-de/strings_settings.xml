@@ -53,6 +53,8 @@
     <string name="settings_sync_endurain">Endurain</string>
     <string name="settings_sync_server_label">Server (https://…)</string>
     <string name="settings_sync_api_key_label">API-Schlüssel (Scope activities:upload)</string>
+    <string name="settings_sync_save_error">Speichern fehlgeschlagen. Prüfe die HTTPS-Adresse und die Sicherheitseinstellungen des Geräts.</string>
+    <string name="settings_secure_store_error">Sicherer Speicher ist nicht verfügbar.</string>
     <string name="settings_sync_saved_testing">Gespeichert. Verbindung wird getestet…</string>
     <string name="settings_sync_connected">Verbunden ✓ (%1$s Aktivitäten auf dem Server)</string>
     <string name="settings_error">Fehler: %1$s</string>

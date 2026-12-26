@@ -2,7 +2,7 @@
 
 **Desarrollador:** micapum
 **Aplicación:** Rumb (`cat.rumb.app`), distribuciones Google Play y F-Droid
-**Actualización:** 4 de noviembre de 2026
+**Actualización:** 26 de diciembre de 2026
 **Contacto de privacidad y soporte:** [rumb@micapum.net](mailto:rumb@micapum.net)
 
 Rumb permite registrar actividades deportivas, gestionar rutas, consultar mapas y utilizar sensores Bluetooth compatibles. Esta política explica qué datos utiliza la aplicación y cuándo pueden salir del teléfono.
@@ -53,7 +53,7 @@ Al compartir o exportar un archivo mediante otra aplicación, esa aplicación y 
 
 Rumb solicita permisos de ubicación para mostrar tu posición y registrar actividades, de Bluetooth para buscar y conectar sensores y de notificaciones para mostrar grabaciones y descargas en curso. Puedes administrar los permisos en los ajustes de Android. Algunas funciones dejan de estar disponibles si retiras el permiso correspondiente.
 
-Los servicios públicos de mapas, Nominatim y BRouter utilizados por defecto se consultan mediante HTTPS. Las distribuciones de Google Play y F-Droid configuran Android para rechazar conexiones HTTP sin cifrar; utiliza direcciones HTTPS para los destinos que configures y conserva tus credenciales de forma segura. Los datos locales se guardan en el almacenamiento de la aplicación, protegido por los controles de acceso de Android.
+Los servicios públicos de mapas, Nominatim y BRouter utilizados por defecto se consultan mediante HTTPS. Para Endurain y WebDAV debes configurar un directorio HTTPS sin credenciales en la dirección. Rumb guarda las credenciales de estos servicios y las claves de los mapas en preferencias cifradas con una clave protegida por Android Keystore. Si el almacén no está disponible, la operación de guardado falla. Las distribuciones de Google Play y F-Droid configuran Android para rechazar conexiones HTTP sin cifrar; utiliza direcciones HTTPS para los destinos que configures y conserva tus credenciales de forma segura. Los datos locales se guardan en el almacenamiento de la aplicación, protegido por los controles de acceso de Android.
 
 Estas distribuciones de Rumb no incorporan publicidad ni herramientas de analítica o envío automático de errores al desarrollador. La pantalla de depuración permite consultar registros técnicos locales. Si decides copiarlos, guardarlos o compartirlos, pueden incluir datos del dispositivo, errores y operaciones de la aplicación.
 
@@ -61,7 +61,7 @@ Estas distribuciones de Rumb no incorporan publicidad ni herramientas de analít
 
 Las rutas, actividades, mediciones y preferencias permanecen en el teléfono hasta que las elimines o borres los datos de Rumb desde Android. Puedes borrar actividades y mediciones de peso desde la aplicación. Puedes retirar permisos, desactivar la búsqueda de municipios y quitar los destinos configurados para limitar usos posteriores.
 
-Android puede incluir datos de la aplicación en una copia de seguridad, según la configuración del dispositivo y del sistema. Utiliza los ajustes de Android y del proveedor de la copia para gestionarla.
+Android puede incluir datos de la aplicación en una copia de seguridad, según la configuración del dispositivo y del sistema. Rumb excluye de las nuevas copias los archivos de credenciales de sincronización, las claves de mapas cifradas, los mapas descargados y las autorizaciones locales de exportación. Al cambiar de dispositivo deberás volver a configurar estos servicios. Utiliza los ajustes de Android y del proveedor de la copia para gestionarla.
 
 El borrado local no elimina automáticamente los archivos exportados, las actividades de Endurain, los archivos de WebDAV o carpetas externas, ni los registros de proveedores de mapas y rutas. Gestiona esas copias mediante las funciones del servicio o contactando con su responsable.
 

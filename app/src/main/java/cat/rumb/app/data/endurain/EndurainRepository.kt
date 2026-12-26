@@ -36,20 +36,18 @@ class EndurainRepository(private val prefs: EndurainPreferences) {
 
     private val auth = EndurainAuth(prefs)
 
-    /** The logged-in user's id, needed in the path of every list call. Resolved once, then cached. */
-    @Volatile private var cachedUserId: Long? = null
+    private fun api() = prefs.account()?.let { EndurainClient.create(it, auth) }
 
-    private fun api(): EndurainApi? {
-        prefs.host ?: return null
-        return EndurainClient.create(prefs, auth)
-    }
+    /** The account may change without the process-wide repository being recreated. */
+    private data class Profile(val endpoint: okhttp3.HttpUrl, val username: String?, val id: Long)
+    @Volatile private var cachedProfile: Profile? = null
 
-    private suspend fun userId(api: EndurainApi): Long {
-        cachedUserId?.let { return it }
+    private suspend fun userId(api: EndurainApi, account: EndurainPreferences.Account): Long {
+        cachedProfile?.takeIf { it.endpoint == account.endpoint && it.username == account.username }?.let { return it.id }
         val response = api.profile()
         if (!response.isSuccessful) throw IllegalStateException("HTTP ${response.code()}")
         val id = response.body()?.id ?: throw IllegalStateException("Perfil sense id")
-        cachedUserId = id
+        cachedProfile = Profile(account.endpoint, account.username, id)
         return id
     }
 
@@ -61,9 +59,9 @@ class EndurainRepository(private val prefs: EndurainPreferences) {
      *   status: passing auth (any non-401/403/404) means the key is valid. See [interpretProbe].
      */
     suspend fun testConnection(): ConnResult = withContext(Dispatchers.IO) {
-        if (!prefs.isConfigured) return@withContext ConnResult.NotConfigured
-        val api = api() ?: return@withContext ConnResult.NotConfigured
-        when (prefs.authMode) {
+        val account = prefs.account() ?: return@withContext ConnResult.NotConfigured
+        val api = EndurainClient.create(account, auth)
+        when (account.mode) {
             EndurainPreferences.AuthMode.CREDENTIALS -> testCredentials(api)
             EndurainPreferences.AuthMode.API_KEY -> testApiKey(api)
         }
@@ -108,7 +106,7 @@ class EndurainRepository(private val prefs: EndurainPreferences) {
                 UploadResult.Failure(response.code(), "Error del servidor: HTTP ${response.code()}")
             }
         } catch (e: Exception) {
-            UploadResult.Failure(null, e.message ?: "Error de xarxa")
+            UploadResult.Failure((e as? EndurainAuthException)?.code, e.message ?: "Error de xarxa")
         }
     }
 
@@ -118,9 +116,10 @@ class EndurainRepository(private val prefs: EndurainPreferences) {
      */
     suspend fun listActivities(page: Int = 1, pageSize: Int = 25): Result<List<EndurainActivity>> =
         withContext(Dispatchers.IO) {
-            val api = api() ?: return@withContext Result.failure(IllegalStateException("No configurat"))
+            val account = prefs.account() ?: return@withContext Result.failure(IllegalStateException("No configurat"))
+            val api = EndurainClient.create(account, auth)
             runCatching {
-                val response = api.listUserActivities(userId(api), page, pageSize)
+                val response = api.listUserActivities(userId(api, account), page, pageSize)
                 if (response.isSuccessful) response.body().orEmpty()
                 else throw IllegalStateException("HTTP ${response.code()}")
             }

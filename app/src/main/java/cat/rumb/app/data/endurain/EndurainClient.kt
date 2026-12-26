@@ -1,76 +1,58 @@
 package cat.rumb.app.data.endurain
 
-import cat.rumb.app.data.prefs.EndurainPreferences
+import cat.rumb.app.data.prefs.EndurainPreferences.Account
+import cat.rumb.app.data.prefs.EndurainPreferences.AuthMode
+import cat.rumb.app.data.sync.SyncEndpoint
 import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
-import okhttp3.Interceptor
+import okhttp3.HttpUrl
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
-import okhttp3.Response
-import okhttp3.Route
 import retrofit2.Retrofit
 
-/**
- * Builds the [EndurainApi]. Two flavours:
- * - [bare]: no auth headers — for the login/refresh calls that carry their own.
- * - [create]: auth headers per mode (X-API-Key, or Bearer + X-Client-Type via [EndurainAuth]),
- *   plus an [okhttp3.Authenticator] that on a 401 forces a fresh token and retries once.
- */
-object EndurainClient {
-
+/** The endpoint and credentials are captured together, even if settings change during a call. */
+internal object EndurainClient {
     private val json = Json { ignoreUnknownKeys = true; explicitNulls = false }
 
-    private fun retrofit(host: String, client: OkHttpClient): EndurainApi =
+    private fun retrofit(endpoint: HttpUrl, client: OkHttpClient): EndurainApi =
         Retrofit.Builder()
-            .baseUrl(host.trimEnd('/') + "/")
+            .baseUrl(endpoint)
             .client(client)
             .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
             .build()
             .create(EndurainApi::class.java)
 
-    /** No-auth client for [EndurainApi.login]/[EndurainApi.refresh]. */
-    fun bare(host: String): EndurainApi = retrofit(host, OkHttpClient.Builder().build())
+    /** Login and refresh have their own headers and must not recurse through the auth interceptor. */
+    fun bare(endpoint: HttpUrl): EndurainApi = retrofit(endpoint, SyncEndpoint.client(endpoint).build())
 
-    /** Authenticated client for uploads/reads, wired to the given [prefs]'s mode and session. */
-    fun create(prefs: EndurainPreferences, auth: EndurainAuth): EndurainApi {
-        val host = prefs.host ?: return bare("http://localhost/") // never used: caller checks isConfigured
-        val client = OkHttpClient.Builder()
-            .addInterceptor(authInterceptor(prefs, auth))
-            .authenticator(refreshAuthenticator(prefs, auth))
-            .build()
-        return retrofit(host, client)
-    }
-
-    private fun authInterceptor(prefs: EndurainPreferences, auth: EndurainAuth) = Interceptor { chain ->
-        val b = chain.request().newBuilder().header("Accept", "application/json")
-        when (prefs.authMode) {
-            EndurainPreferences.AuthMode.API_KEY ->
-                prefs.apiKey?.let { b.header("X-API-Key", it) }
-            EndurainPreferences.AuthMode.CREDENTIALS -> {
-                b.header("X-Client-Type", "mobile")
-                // Interceptors run off the main thread, so blocking for the token is fine here.
-                runCatching { runBlocking { auth.accessToken() } }.getOrNull()
-                    ?.let { b.header("Authorization", "Bearer $it") }
+    fun create(account: Account, auth: EndurainAuth): EndurainApi {
+        val client = SyncEndpoint.client(account.endpoint)
+            .addInterceptor { chain ->
+                val request = chain.request().newBuilder().header("Accept", "application/json")
+                when (account.mode) {
+                    AuthMode.API_KEY -> request.header("X-API-Key", requireNotNull(account.apiKey))
+                    AuthMode.CREDENTIALS -> {
+                        val token = runBlocking { auth.accessToken(account) }
+                        request.header("X-Client-Type", "mobile").header("Authorization", "Bearer $token")
+                    }
+                }
+                chain.proceed(request.build())
             }
-        }
-        chain.proceed(b.build())
+            .authenticator { _, response ->
+                val request = response.request
+                if (account.mode != AuthMode.CREDENTIALS || request.header("X-Rumb-Retry") != null ||
+                    !SyncEndpoint.allows(account.endpoint, request.url)
+                ) return@authenticator null
+                val rejected = request.header("Authorization")?.removePrefix("Bearer ")
+                val fresh = runBlocking { auth.accessToken(account, rejected) }
+                request.newBuilder()
+                    .header("Authorization", "Bearer $fresh")
+                    .header("X-Client-Type", "mobile")
+                    .header("X-Rumb-Retry", "1")
+                    .build()
+            }
+            .build()
+        return retrofit(account.endpoint, client)
     }
-
-    /**
-     * On a 401 from an authenticated request (a token that expired between the interceptor and the
-     * server), force a refresh and retry ONCE. Returning null on the second attempt stops the loop.
-     */
-    private fun refreshAuthenticator(prefs: EndurainPreferences, auth: EndurainAuth) =
-        okhttp3.Authenticator { _: Route?, response: Response ->
-            if (prefs.authMode != EndurainPreferences.AuthMode.CREDENTIALS) return@Authenticator null
-            if (response.request.header("X-Rumb-Retry") != null) return@Authenticator null // already retried
-            val fresh = runCatching { runBlocking { auth.forceRefresh() } }.getOrNull()
-                ?: return@Authenticator null
-            response.request.newBuilder()
-                .header("Authorization", "Bearer $fresh")
-                .header("X-Client-Type", "mobile")
-                .header("X-Rumb-Retry", "1")
-                .build()
-        }
 }

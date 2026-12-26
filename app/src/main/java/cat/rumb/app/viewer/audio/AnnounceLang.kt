@@ -4,8 +4,8 @@ import java.util.Locale
 
 /** Supported announcement languages (device TTS voice). */
 enum class AnnounceLang(val code: String, val label: String, val locale: Locale) {
-    CA("ca", "Català", Locale("ca", "ES")),
-    ES("es", "Español", Locale("es", "ES")),
+    CA("ca", "Català", Locale.forLanguageTag("ca-ES")),
+    ES("es", "Español", Locale.forLanguageTag("es-ES")),
     EN("en", "English", Locale.ENGLISH),
     FR("fr", "Français", Locale.FRENCH),
     DE("de", "Deutsch", Locale.GERMAN),

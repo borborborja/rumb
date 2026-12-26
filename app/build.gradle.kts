@@ -126,24 +126,20 @@ dependencies {
     implementation(libs.viewpager2)
     debugImplementation(libs.compose.ui.tooling)
 
-    implementation(libs.datastore.preferences)
     implementation(libs.room.runtime)
     implementation(libs.room.ktx)
     ksp(libs.room.compiler)
     implementation(libs.work.runtime.ktx)
 
     implementation(libs.maplibre)
-    implementation(libs.maplibre.annotation)
 
     implementation(libs.retrofit)
     implementation(libs.retrofit.serialization)
     implementation(libs.okhttp)
     "githubImplementation"(libs.nanohttpd)
-    implementation(libs.okhttp.logging)
     implementation(libs.serialization.json)
     implementation(libs.security.crypto)
 
-    implementation(libs.coil.compose)
     implementation(libs.documentfile)
     "playImplementation"(libs.billing)
 

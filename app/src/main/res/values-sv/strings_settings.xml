@@ -53,6 +53,8 @@
     <string name="settings_sync_endurain">Endurain</string>
     <string name="settings_sync_server_label">Server (https://…)</string>
     <string name="settings_sync_api_key_label">API-nyckel (scope activities:upload)</string>
+    <string name="settings_sync_save_error">Det gick inte att spara. Kontrollera HTTPS-adressen och enhetens säkerhetsinställningar.</string>
+    <string name="settings_secure_store_error">Säker lagring är inte tillgänglig.</string>
     <string name="settings_sync_saved_testing">Sparat. Testar anslutning…</string>
     <string name="settings_sync_connected">Ansluten ✓ (%1$s aktiviteter på servern)</string>
     <string name="settings_error">Fel: %1$s</string>

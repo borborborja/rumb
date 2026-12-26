@@ -53,6 +53,8 @@
     <string name="settings_sync_endurain">Endurain</string>
     <string name="settings_sync_server_label">Сервер (https://…)</string>
     <string name="settings_sync_api_key_label">API-ключ (область activities:upload)</string>
+    <string name="settings_sync_save_error">Не удалось сохранить. Проверьте адрес HTTPS и настройки безопасности устройства.</string>
+    <string name="settings_secure_store_error">Защищённое хранилище недоступно.</string>
     <string name="settings_sync_saved_testing">Сохранено. Проверка соединения…</string>
     <string name="settings_sync_connected">Подключено ✓ (%1$s активностей на сервере)</string>
     <string name="settings_error">Ошибка: %1$s</string>

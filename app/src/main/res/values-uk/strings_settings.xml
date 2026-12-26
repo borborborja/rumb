@@ -53,6 +53,8 @@
     <string name="settings_sync_endurain">Endurain</string>
     <string name="settings_sync_server_label">Сервер (https://…)</string>
     <string name="settings_sync_api_key_label">Ключ API (область activities:upload)</string>
+    <string name="settings_sync_save_error">Не вдалося зберегти. Перевірте адресу HTTPS та налаштування безпеки пристрою.</string>
+    <string name="settings_secure_store_error">Захищене сховище недоступне.</string>
     <string name="settings_sync_saved_testing">Збережено. Перевірка з\'єднання…</string>
     <string name="settings_sync_connected">Підключено ✓ (%1$s активностей на сервері)</string>
     <string name="settings_error">Помилка: %1$s</string>

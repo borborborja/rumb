@@ -53,6 +53,8 @@
     <string name="settings_sync_endurain">Endurain</string>
     <string name="settings_sync_server_label">Serwer (https://…)</string>
     <string name="settings_sync_api_key_label">Klucz API (zakres activities:upload)</string>
+    <string name="settings_sync_save_error">Nie można zapisać. Sprawdź adres HTTPS i ustawienia zabezpieczeń urządzenia.</string>
+    <string name="settings_secure_store_error">Bezpieczna pamięć jest niedostępna.</string>
     <string name="settings_sync_saved_testing">Zapisano. Testowanie połączenia…</string>
     <string name="settings_sync_connected">Połączono ✓ (%1$s aktywności na serwerze)</string>
     <string name="settings_error">Błąd: %1$s</string>

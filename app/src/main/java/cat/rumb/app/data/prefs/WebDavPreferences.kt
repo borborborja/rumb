@@ -1,36 +1,43 @@
 package cat.rumb.app.data.prefs
 
 import android.content.Context
-import android.content.SharedPreferences
+import cat.rumb.app.data.sync.SyncEndpoint
+import okhttp3.HttpUrl
 
-/**
- * WebDAV upload settings (Nextcloud/ownCloud or any WebDAV server). GPX is PUT to
- * `<url>/<filename>.gpx` with HTTP Basic auth.
- */
-class WebDavPreferences private constructor(private val prefs: SharedPreferences) {
+/** WebDAV collection and credentials are stored together and replaced in a single edit. */
+class WebDavPreferences internal constructor(private val secure: EncryptedSettings) {
+    val url get() = secure.string(KEY_URL)
+    val user get() = secure.string(KEY_USER)
+    val pass get() = secure.string(KEY_PASS)
 
-    /** Collection URL to PUT into, e.g. https://cloud.example.com/remote.php/dav/files/user/Rumb */
-    var url: String?
-        get() = prefs.getString(KEY_URL, null)
-        set(value) = prefs.edit().putString(KEY_URL, value?.trimEnd('/')).apply()
+    internal class Account(val collection: HttpUrl, val user: String, val password: String)
 
-    var user: String?
-        get() = prefs.getString(KEY_USER, null)
-        set(value) = prefs.edit().putString(KEY_USER, value).apply()
+    internal fun account(): Account? = synchronized(secure) {
+        val endpoint = SyncEndpoint.parse(url) ?: return null
+        val username = user?.takeIf { it.isNotBlank() } ?: return null
+        val password = pass?.takeIf { it.isNotBlank() } ?: return null
+        Account(endpoint, username, password)
+    }
 
-    var pass: String?
-        get() = prefs.getString(KEY_PASS, null)
-        set(value) = prefs.edit().putString(KEY_PASS, value).apply()
+    val isConfigured: Boolean get() = account() != null
 
-    val isConfigured: Boolean
-        get() = !url.isNullOrBlank() && !user.isNullOrBlank() && !pass.isNullOrBlank()
+    fun save(url: String?, user: String?, pass: String?): Boolean = synchronized(secure) {
+        val server = url?.trim()?.takeIf { it.isNotEmpty() }
+        if (server != null && SyncEndpoint.parse(server) == null) return false
+        secure.save {
+            putString(KEY_URL, server?.trimEnd('/'))
+            putString(KEY_USER, user)
+            putString(KEY_PASS, pass)
+        }
+    }
 
     companion object {
         private const val KEY_URL = "webdav_url"
         private const val KEY_USER = "webdav_user"
         private const val KEY_PASS = "webdav_pass"
 
-        fun get(context: Context): WebDavPreferences =
-            WebDavPreferences(context.getSharedPreferences("webdav_prefs", Context.MODE_PRIVATE))
+        fun get(context: Context) = WebDavPreferences(
+            EncryptedSettings.get(context, "webdav_secure", "webdav_prefs"),
+        )
     }
 }

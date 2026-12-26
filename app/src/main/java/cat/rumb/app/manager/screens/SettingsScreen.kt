@@ -63,6 +63,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import cat.rumb.app.R
 import cat.rumb.app.data.prefs.ViewerPreferences
+import cat.rumb.app.data.sync.SyncEndpoint
 import cat.rumb.app.data.tracks.ActivityTypes
 import cat.rumb.app.data.tracks.CustomActivityType
 import androidx.compose.material3.DropdownMenu
@@ -70,6 +71,8 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import cat.rumb.app.RumbApplication
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import okhttp3.MediaType.Companion.toMediaType
@@ -315,17 +318,26 @@ private fun SyncSection(onOpenEndurainDownload: () -> Unit = {}, hasPremium: Boo
     }
     Button(
         onClick = {
-            endurainPrefs.host = host
-            endurainPrefs.authMode = mode
-            if (mode == credMode) {
-                endurainPrefs.username = username
-                endurainPrefs.password = password
-            } else {
-                endurainPrefs.apiKey = apiKey
-            }
-            endurainPrefs.clearSession() // credentials changed → drop any stale tokens
-            status = context.getString(R.string.settings_sync_saved_testing)
+            val server = host
+            val authMode = mode
+            val user = username
+            val pass = password
+            val key = apiKey
             scope.launch {
+                val saved = withContext(Dispatchers.IO) {
+                    val same = SyncEndpoint.parse(server) == SyncEndpoint.parse(endurainPrefs.host)
+                    endurainPrefs.save(
+                        server, authMode,
+                        user.takeIf { same || authMode == credMode },
+                        pass.takeIf { same || authMode == credMode },
+                        key.takeIf { same || authMode == keyMode },
+                    )
+                }
+                if (!saved) {
+                    status = context.getString(R.string.settings_sync_save_error)
+                    return@launch
+                }
+                status = context.getString(R.string.settings_sync_saved_testing)
                 val repo = cat.rumb.app.data.endurain.EndurainRepository(endurainPrefs)
                 status = endurainStatusText(context, repo.testConnection())
             }
@@ -481,18 +493,29 @@ private fun WebDavBlock() {
     )
     Button(
         onClick = {
-            prefs.url = url; prefs.user = user; prefs.pass = pass
-            status = context.getString(R.string.settings_sync_saved_testing)
+            val server = url
+            val username = user
+            val password = pass
             scope.launch {
-                status = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                if (!withContext(Dispatchers.IO) { prefs.save(server, username, password) }) {
+                    status = context.getString(R.string.settings_sync_save_error)
+                    return@launch
+                }
+                val endpoint = SyncEndpoint.parse(server)
+                if (endpoint == null || username.isBlank() || password.isBlank()) {
+                    status = context.getString(R.string.settings_sync_not_configured)
+                    return@launch
+                }
+                status = context.getString(R.string.settings_sync_saved_testing)
+                status = withContext(Dispatchers.IO) {
                     runCatching {
                         val body = "rumb webdav test".toByteArray()
                             .toRequestBody("text/plain".toMediaType())
                         val req = okhttp3.Request.Builder()
-                            .url("${url.trimEnd('/')}/.rumb-test.txt")
-                            .header("Authorization", okhttp3.Credentials.basic(user, pass))
+                            .url(endpoint.newBuilder().addPathSegment(".rumb-test.txt").build())
+                            .header("Authorization", okhttp3.Credentials.basic(username, password))
                             .put(body).build()
-                        okhttp3.OkHttpClient().newCall(req).execute().use { r ->
+                        SyncEndpoint.client(endpoint).build().newCall(req).execute().use { r ->
                             if (r.isSuccessful) context.getString(R.string.settings_sync_connected, "WebDAV")
                             else context.getString(R.string.settings_error, "HTTP ${r.code}")
                         }

@@ -15,9 +15,8 @@ import cat.rumb.app.data.tracks.SyncState
 import cat.rumb.app.data.tracks.SyncStatusStore
 import okhttp3.Credentials
 import okhttp3.MediaType.Companion.toMediaType
-import okhttp3.OkHttpClient
 import okhttp3.Request
-import okhttp3.RequestBody.Companion.toRequestBody
+import okhttp3.RequestBody.Companion.asRequestBody
 import java.io.File
 import java.util.concurrent.TimeUnit
 
@@ -39,20 +38,20 @@ class WebDavUploadWorker(context: Context, params: WorkerParameters) : Coroutine
             )
         }
 
-        val prefs = WebDavPreferences.get(applicationContext)
-        if (!prefs.isConfigured) { file.delete(); return fail(trackId, "WebDAV no configurat") }
+        val account = WebDavPreferences.get(applicationContext).account()
+        if (account == null) { file.delete(); return fail(trackId, "WebDAV no configurat") }
 
         return try {
-            val body = file.readText().toRequestBody(mimeFor(formatFor(fileName)).toMediaType())
+            val body = file.asRequestBody(mimeFor(formatFor(fileName)).toMediaType())
             val request = Request.Builder()
-                .url("${prefs.url.orEmpty().trimEnd('/')}/$fileName")
-                .header("Authorization", Credentials.basic(prefs.user!!, prefs.pass!!))
+                .url(account.collection.newBuilder().addPathSegment(fileName).build())
+                .header("Authorization", Credentials.basic(account.user, account.password))
                 .put(body)
                 .build()
-            OkHttpClient().newCall(request).execute().use { resp ->
+            SyncEndpoint.client(account.collection).build().newCall(request).execute().use { resp ->
                 if (resp.isSuccessful) {
                     file.delete()
-                    SyncStatusStore.mark(applicationContext, trackId, SyncService.WEBDAV, SyncState.UPLOADED, remoteRef = "${prefs.url}/$fileName")
+                    SyncStatusStore.mark(applicationContext, trackId, SyncService.WEBDAV, SyncState.UPLOADED, remoteRef = request.url.toString())
                     Result.success()
                 } else {
                     val transient = resp.code in 500..599 || resp.code == 429

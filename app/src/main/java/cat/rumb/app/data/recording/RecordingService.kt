@@ -164,7 +164,10 @@ class RecordingService : Service() {
             }
             // Auto-pause: feed every fix (also while paused, to detect movement again).
             autoPause?.let { ap ->
-                when (ap.onFix(GeoPoint(loc.latitude, loc.longitude), speed, time, rec.snapshot(time).isPaused)) {
+                if (!loc.hasAccuracy() || loc.accuracy !in 0f..prefs.recMaxAccuracyM ||
+                    loc.latitude !in -90.0..90.0 || loc.longitude !in -180.0..180.0
+                ) return@let
+                when (ap.onFix(GeoPoint(loc.latitude, loc.longitude), speed, time, rec.isPaused)) {
                     AutoPause.Command.PAUSE -> { doPause(manual = false); DebugLog.i("Record", "auto-pausa") }
                     AutoPause.Command.RESUME -> { doResume(manual = false); DebugLog.i("Record", "auto-reprendre") }
                     AutoPause.Command.NONE -> {}
@@ -365,8 +368,8 @@ class RecordingService : Service() {
                 NotificationChannel(CHANNEL, getString(cat.rumb.app.R.string.rec_notif_channel), NotificationManager.IMPORTANCE_LOW),
             )
         }
-        val state = recorder?.snapshot(Instant.now())
-        val stats = state?.statistics
+        val state = recorder
+        val stats = state?.statistics(Instant.now())
         val km = (stats?.totalDistanceMeter ?: 0.0) / 1000.0
         val secs = stats?.totalTime?.inWholeSeconds ?: 0
         val text = String.format(

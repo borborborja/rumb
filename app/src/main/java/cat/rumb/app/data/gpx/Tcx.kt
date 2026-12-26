@@ -3,15 +3,13 @@ package cat.rumb.app.data.gpx
 import cat.rumb.app.data.tracks.LapRange
 import cat.rumb.app.data.tracks.TrackStatsCalculator
 import cat.rumb.app.viewer.hud.MetricsCalculator
-import org.w3c.dom.Element
 import java.io.InputStream
 import java.util.Locale
-import javax.xml.parsers.DocumentBuilderFactory
 
 /**
  * Minimal TCX (Training Center XML) reader/writer. The writer emits one `<Lap>` per [LapRange] so
- * lap-aware consumers (Endurain, Strava, Garmin) get real laps — GPX has no lap structure. DOM-based
- * reader so it runs identically on Android and the plain JVM.
+ * lap-aware consumers (Endurain, Strava, Garmin) get real laps — GPX has no lap structure. The reader
+ * streams the XML on both Android and the JVM.
  */
 object Tcx {
 
@@ -96,36 +94,5 @@ object Tcx {
     private fun escape(s: String) = s
         .replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
-    fun read(input: InputStream): GpxRoute {
-        val factory = DocumentBuilderFactory.newInstance().apply { isNamespaceAware = true }
-        val doc = factory.newDocumentBuilder().parse(input)
-        doc.documentElement.normalize()
-
-        // Activity Sport attribute or Notes as a poor-man's name; usually absent.
-        val name = doc.getElementsByTagNameNS("*", "Activity")
-            .let { if (it.length > 0) (it.item(0) as? Element)?.getAttribute("Sport")?.takeIf { s -> s.isNotBlank() } else null }
-
-        val points = mutableListOf<GpxPoint>()
-        val trackpoints = doc.getElementsByTagNameNS("*", "Trackpoint")
-        for (i in 0 until trackpoints.length) {
-            val tp = trackpoints.item(i) as? Element ?: continue
-            val position = tp.getElementsByTagNameNS("*", "Position").let { if (it.length > 0) it.item(0) as? Element else null }
-                ?: continue
-            val lat = position.text("LatitudeDegrees")?.toDoubleOrNull() ?: continue
-            val lon = position.text("LongitudeDegrees")?.toDoubleOrNull() ?: continue
-            val ele = tp.text("AltitudeMeters")?.toDoubleOrNull()
-            val time = tp.text("Time")?.let { parseTrackTime(it) }
-            val hr = tp.getElementsByTagNameNS("*", "HeartRateBpm")
-                .let { if (it.length > 0) (it.item(0) as? Element)?.text("Value")?.toDoubleOrNull() else null }
-            val cadence = tp.text("Cadence")?.toDoubleOrNull()
-            val power = tp.text("Watts")?.toDoubleOrNull()
-            points.add(GpxPoint(lat, lon, ele, time, heartRate = hr, cadence = cadence, power = power))
-        }
-        return GpxRoute(name, points)
-    }
-
-    private fun Element.text(tag: String): String? {
-        val nodes = getElementsByTagNameNS("*", tag)
-        return if (nodes.length > 0) nodes.item(0).textContent?.trim() else null
-    }
+    fun read(input: InputStream): GpxRoute = TrackXml(TrackFormat.TCX).read(input)
 }

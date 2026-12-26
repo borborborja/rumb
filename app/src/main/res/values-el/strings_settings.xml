@@ -53,6 +53,8 @@
     <string name="settings_sync_endurain">Endurain</string>
     <string name="settings_sync_server_label">Διακομιστής (https://…)</string>
     <string name="settings_sync_api_key_label">Κλειδί API (scope activities:upload)</string>
+    <string name="settings_sync_save_error">Η αποθήκευση απέτυχε. Ελέγξτε τη διεύθυνση HTTPS και τις ρυθμίσεις ασφαλείας της συσκευής.</string>
+    <string name="settings_secure_store_error">Ο ασφαλής χώρος αποθήκευσης δεν είναι διαθέσιμος.</string>
     <string name="settings_sync_saved_testing">Αποθηκεύτηκε. Δοκιμή σύνδεσης…</string>
     <string name="settings_sync_connected">Συνδέθηκε ✓ (%1$s δραστηριότητες στον διακομιστή)</string>
     <string name="settings_error">Σφάλμα: %1$s</string>

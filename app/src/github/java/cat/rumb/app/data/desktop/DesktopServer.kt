@@ -1,6 +1,7 @@
 package cat.rumb.app.data.desktop
 
 import android.content.Context
+import cat.rumb.app.R
 import cat.rumb.app.RumbApplication
 import cat.rumb.app.data.competition.CompetitionAnalysis
 import cat.rumb.app.data.debug.DebugLog
@@ -14,6 +15,7 @@ import cat.rumb.app.data.prefs.EndurainPreferences
 import cat.rumb.app.data.prefs.FolderExportPreferences
 import cat.rumb.app.data.prefs.ViewerPreferences
 import cat.rumb.app.data.prefs.WebDavPreferences
+import cat.rumb.app.data.sync.SyncEndpoint
 import cat.rumb.app.data.sync.SyncTargets
 import cat.rumb.app.data.tracks.CompetitionType
 import cat.rumb.app.data.tracks.PersonalRecords
@@ -365,15 +367,17 @@ class DesktopServer(
         val body = runCatching { json.decodeFromString<Map<String, String>>(readBody(session)) }.getOrNull()
             ?: return json(Response.Status.BAD_REQUEST, OkDto(false, error = "bad body"))
         val e = EndurainPreferences.get(context)
-        // Only touch a field the client actually sent, so a blank secret box doesn't wipe a saved one.
-        body["host"]?.let { e.host = it.ifBlank { null } }
-        body["mode"]?.let { m ->
-            runCatching { EndurainPreferences.AuthMode.valueOf(m) }.getOrNull()?.let { e.authMode = it }
-        }
-        body["username"]?.let { e.username = it.ifBlank { null } }
-        body["password"]?.let { e.password = it }
-        body["apiKey"]?.let { e.apiKey = it }
-        e.clearSession() // credentials may have changed → drop stale tokens before testing
+        // A blank secret box keeps the old value only for the same destination.
+        val host = body["host"] ?: e.host
+        val same = SyncEndpoint.parse(host) == SyncEndpoint.parse(e.host)
+        val mode = EndurainPreferences.AuthMode.entries.firstOrNull { it.name == body["mode"] } ?: e.authMode
+        val saved = e.save(
+            host, mode,
+            body["username"] ?: e.username.takeIf { same },
+            body["password"] ?: e.password.takeIf { same },
+            body["apiKey"] ?: e.apiKey.takeIf { same },
+        )
+        if (!saved) return json(Response.Status.BAD_REQUEST, OkDto(false, error = context.getString(R.string.settings_sync_save_error)))
         val res = runBlocking { app.endurainRepository.testConnection() }
         val ok = res is cat.rumb.app.data.endurain.ConnResult.Ok
         val error = (res as? cat.rumb.app.data.endurain.ConnResult.Error)?.message
@@ -385,9 +389,10 @@ class DesktopServer(
         val body = runCatching { json.decodeFromString<Map<String, String>>(readBody(session)) }.getOrNull()
             ?: return json(Response.Status.BAD_REQUEST, OkDto(false, error = "bad body"))
         val w = WebDavPreferences.get(context)
-        body["url"]?.let { w.url = it.ifBlank { null } }
-        body["user"]?.let { w.user = it.ifBlank { null } }
-        body["pass"]?.let { w.pass = it } // only when sent, so a blank box keeps the saved password
+        val url = body["url"] ?: w.url
+        val same = SyncEndpoint.parse(url) == SyncEndpoint.parse(w.url)
+        val saved = w.save(url, body["user"] ?: w.user.takeIf { same }, body["pass"] ?: w.pass.takeIf { same })
+        if (!saved) return json(Response.Status.BAD_REQUEST, OkDto(false, error = context.getString(R.string.settings_sync_save_error)))
         return json(Response.Status.OK, OkDto(true))
     }
 

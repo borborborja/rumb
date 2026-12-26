@@ -7,7 +7,10 @@ import android.content.SharedPreferences
  * Lightweight synchronous preferences for the viewer (needs a value at Activity onCreate).
  * The management UI writes these; the viewer reads them. Backed by SharedPreferences.
  */
-class ViewerPreferences private constructor(private val prefs: SharedPreferences) {
+class ViewerPreferences private constructor(
+    private val prefs: SharedPreferences,
+    private val mapKeys: EncryptedSettings,
+) {
 
     var baseMapId: String?
         get() = prefs.getString(KEY_BASE_MAP, null)
@@ -238,15 +241,12 @@ class ViewerPreferences private constructor(private val prefs: SharedPreferences
     fun setMapDisplayJsonFor(sourceId: String, raw: String?) =
         prefs.edit().putString(KEY_MAP_DISPLAY + "_" + sourceId, raw).apply()
 
-    /**
-     * Per-provider tile API key (null = not set → the keyed map stays disabled). Stored only after
-     * a successful verification, so a stored key means "verified and active". Plaintext, like the
-     * Endurain upload key: a tile key ends up in the request URL and is not a high-value secret.
-     */
+    /** Only verified tile credentials are stored, separately from the viewer layout. */
     fun mapApiKeyFor(provider: String): String? =
-        prefs.getString(KEY_MAP_API_KEY + "_" + provider, null)?.takeIf { it.isNotBlank() }
+        mapKeys.string("${KEY_MAP_API_KEY}_$provider")?.takeIf { it.isNotBlank() }
+
     fun setMapApiKeyFor(provider: String, key: String?) =
-        prefs.edit().putString(KEY_MAP_API_KEY + "_" + provider, key?.takeIf { it.isNotBlank() }).apply()
+        mapKeys.save { putString("${KEY_MAP_API_KEY}_$provider", key?.takeIf { it.isNotBlank() }) }
 
     /** Per-sport split distance (m): 1 km for running, usually off for cycling. */
     fun autoLapEveryMFor(sportId: String?): Float =
@@ -604,6 +604,9 @@ class ViewerPreferences private constructor(private val prefs: SharedPreferences
         const val DEFAULT_GHOST_COLOR = "#9B5DE5"
 
         fun get(context: Context): ViewerPreferences =
-            ViewerPreferences(context.getSharedPreferences("viewer_prefs", Context.MODE_PRIVATE))
+            ViewerPreferences(
+                context.getSharedPreferences("viewer_prefs", Context.MODE_PRIVATE),
+                EncryptedSettings.get(context, "map_keys_secure", "viewer_prefs") { it.startsWith("${KEY_MAP_API_KEY}_") },
+            )
     }
 }

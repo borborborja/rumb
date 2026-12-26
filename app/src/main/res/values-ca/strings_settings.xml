@@ -53,6 +53,8 @@
     <string name="settings_sync_endurain">Endurain</string>
     <string name="settings_sync_server_label">Servidor (https://…)</string>
     <string name="settings_sync_api_key_label">API key (scope activities:upload)</string>
+    <string name="settings_sync_save_error">No s’ha pogut desar. Comprova l’adreça HTTPS i la seguretat del dispositiu.</string>
+    <string name="settings_secure_store_error">L’emmagatzematge segur no està disponible.</string>
     <string name="settings_sync_saved_testing">Desat. Provant connexió…</string>
     <string name="settings_sync_connected">Connectat ✓ (%1$s activitats al servidor)</string>
     <string name="settings_error">Error: %1$s</string>

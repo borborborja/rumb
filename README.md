@@ -38,7 +38,7 @@ data/tracks/      Room (migraciones a mano): biblioteca de rutas/entrenamientos,
                   ordenación/filtrado, stats y decimación, backfill Nominatim (municipio).
 data/opentracks/  Contrato con OpenTracks (Dashboard API) — companion opcional.
 data/map/         Fuentes (OSM/ICGC), estilos, MBTiles offline, descarga de sectores.
-data/gpx/         GPX/KML/KMZ/TCX (DOM; Android y JVM) con extensiones gpxtpx (FC/cad/potencia).
+data/gpx/         GPX/KML/KMZ/TCX (lectura en flujo con SAX en Android y JVM) con extensiones gpxtpx (FC/cad/potencia).
 data/endurain/    Cliente + cola de subida (WorkManager).
 data/geo/         Nominatim (reverse geocoding, política OSM 1 req/s).
 viewer/           MapLibreController, hud/ (métricas + overlay), data/ (Dades), follow/, audio/.

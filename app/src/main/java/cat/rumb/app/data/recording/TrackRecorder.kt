@@ -221,9 +221,13 @@ class TrackRecorder(private val config: RecorderConfig = RecorderConfig()) {
         if (config.autoLapEveryM > 0) startLaps(time)
     }
 
-    fun onHeartRate(bpm: Double?) { heartRate = bpm }
-    fun onCadence(rpm: Double?) { cadence = rpm }
-    fun onPower(watts: Double?) { power = watts }
+    /** Lightweight reads for sensors and foreground notifications on long recordings. */
+    val isPaused get() = paused
+    val latestPoint get() = currentSegment.lastOrNull() ?: closedSegments.lastOrNull()?.lastOrNull()
+
+    fun onHeartRate(bpm: Double?) { heartRate = bpm?.takeIf { it.isFinite() && it > 0.0 } }
+    fun onCadence(rpm: Double?) { cadence = rpm?.takeIf { it.isFinite() && it >= 0.0 } }
+    fun onPower(watts: Double?) { power = watts?.takeIf { it.isFinite() && it >= 0.0 } }
 
     // Barometric gain/loss (much steadier than GPS): once pressure samples arrive, they own
     // elevation gain/loss and the GPS-altitude path stops accumulating (it keeps min/max/points).
@@ -233,7 +237,7 @@ class TrackRecorder(private val config: RecorderConfig = RecorderConfig()) {
 
     /** Feeds a barometric pressure sample (hPa). */
     fun onPressure(hPa: Float) {
-        if (paused || finished) return
+        if (paused || finished || !hPa.isFinite() || hPa <= 0f) return
         // Standard-atmosphere pressure altitude; only DELTAS are used, so no calibration needed.
         val alt = 44330.0 * (1.0 - Math.pow(hPa / 1013.25, 0.190284))
         val prev = smoothedPressureAlt
@@ -305,6 +309,9 @@ class TrackRecorder(private val config: RecorderConfig = RecorderConfig()) {
         time: Instant,
     ): Trackpoint? {
         if (paused || finished || startedAt == null) return null
+        if (latitude !in -90.0..90.0 || longitude !in -180.0..180.0 ||
+            !accuracyM.isFinite() || accuracyM < 0f
+        ) return null
         // Cached or reordered fixes must not move the track backwards in time. With a non-positive
         // delta the implied-speed guard cannot run, so even a GPS jump would otherwise be accepted
         // and a moving fix could subtract from moving time.
@@ -357,18 +364,18 @@ class TrackRecorder(private val config: RecorderConfig = RecorderConfig()) {
             val jitterGate = maxOf(config.minDistanceM, accuracyM * config.jitterFactor)
             if (legDistance < jitterGate) {
                 DebugLog.d("Motor", "fix refusat: jitter ${fmt(legDistance)}m < ${fmt(jitterGate)}m (acc ${fmt(accuracyM)}m)")
-                markIdleIfStopped(speedMs, time)
+                markIdleIfStopped(speedMs?.takeIf { it.isFinite() }, time)
                 return null
             }
         }
 
         val dtSec = dt.inWholeMilliseconds / 1000.0
-        val rawSpeed = speedMs ?: if (dtSec > 0) legDistance / dtSec else 0.0
+        val rawSpeed = speedMs?.takeIf { it.isFinite() && it >= 0 } ?: if (dtSec > 0) legDistance / dtSec else 0.0
         // Below the idle threshold the GPS speed is noise — record a clean 0.
         val speed = if (rawSpeed < config.idleSpeedMs) 0.0 else rawSpeed
 
         // Altitude: EMA smoothing + hysteresis gate for gain/loss (skipped once the barometer owns it).
-        val alt = altitude?.let { raw ->
+        val alt = altitude?.takeIf { it.isFinite() }?.let { raw ->
             val prev = smoothedAlt
             val sm = if (prev == null) raw else prev + config.altitudeSmoothing * (raw - prev)
             if (prev != null && !barometric) {
@@ -399,7 +406,7 @@ class TrackRecorder(private val config: RecorderConfig = RecorderConfig()) {
             heartRate = heartRate,
             cadence = cadence,
             power = power,
-            bearing = bearingDeg,
+            bearing = bearingDeg?.takeIf { it.isFinite() },
         )
         currentSegment.add(point)
         lastLatLong = here
@@ -728,11 +735,11 @@ class TrackRecorder(private val config: RecorderConfig = RecorderConfig()) {
         )
     }
 
-    fun snapshot(now: Instant): RecorderState {
+    fun statistics(now: Instant): TrackStatistics {
         val total = accumulatedActive + activeDuration(now)
         val totalSec = total.inWholeMilliseconds / 1000.0
         val movingSec = movingTime.inWholeMilliseconds / 1000.0
-        val stats = TrackStatistics(
+        return TrackStatistics(
             startTime = startedAt,
             stopTime = lastPointTime ?: startedAt,
             totalDistanceMeter = distanceM,
@@ -746,6 +753,10 @@ class TrackRecorder(private val config: RecorderConfig = RecorderConfig()) {
             elevationGainMeter = gainM,
             elevationLossMeter = lossM,
         )
+    }
+
+    fun snapshot(now: Instant): RecorderState {
+        val stats = statistics(now)
         val segments = buildList {
             addAll(closedSegments)
             if (currentSegment.isNotEmpty()) add(currentSegment.toList())
@@ -756,7 +767,7 @@ class TrackRecorder(private val config: RecorderConfig = RecorderConfig()) {
             lapsActive = lapsActive,
             lapCount = lapCount,
             currentLapDistanceM = if (lapsActive) (distanceM - lapStartDistanceM).coerceAtLeast(0.0) else 0.0,
-            currentLapTimeMs = if (lapsActive) (total.inWholeMilliseconds - lapStartTotalMs).coerceAtLeast(0L) else 0L,
+            currentLapTimeMs = if (lapsActive) (stats.totalTime.inWholeMilliseconds - lapStartTotalMs).coerceAtLeast(0L) else 0L,
             lastLapMs = lastLapMs,
             lapMarks = lapMarks.toList(),
             lapLine = activeLapLine(),
@@ -798,7 +809,7 @@ class TrackRecorder(private val config: RecorderConfig = RecorderConfig()) {
     private fun fmt(v: Float): String = fmt(v.toDouble())
 
     private fun activeDuration(now: Instant): Duration =
-        activeSince?.let { java.time.Duration.between(it, now).toKotlinDuration() } ?: Duration.ZERO
+        activeSince?.let { java.time.Duration.between(it, now).toKotlinDuration().coerceAtLeast(Duration.ZERO) } ?: Duration.ZERO
 
     private fun closeSegment() {
         if (currentSegment.isNotEmpty()) {

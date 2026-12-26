@@ -53,6 +53,8 @@
     <string name="settings_sync_endurain">Endurain</string>
     <string name="settings_sync_server_label">Sunucu (https://…)</string>
     <string name="settings_sync_api_key_label">API anahtarı (kapsam activities:upload)</string>
+    <string name="settings_sync_save_error">Kaydedilemedi. HTTPS adresini ve cihaz güvenlik ayarlarını kontrol edin.</string>
+    <string name="settings_secure_store_error">Güvenli depolama kullanılamıyor.</string>
     <string name="settings_sync_saved_testing">Kaydedildi. Bağlantı test ediliyor…</string>
     <string name="settings_sync_connected">Bağlandı ✓ (sunucuda %1$s etkinlik)</string>
     <string name="settings_error">Hata: %1$s</string>

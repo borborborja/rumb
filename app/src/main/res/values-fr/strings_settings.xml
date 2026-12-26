@@ -53,6 +53,8 @@
     <string name="settings_sync_endurain">Endurain</string>
     <string name="settings_sync_server_label">Serveur (https://…)</string>
     <string name="settings_sync_api_key_label">Clé API (portée activities:upload)</string>
+    <string name="settings_sync_save_error">Enregistrement impossible. Vérifiez l’adresse HTTPS et les paramètres de sécurité de l’appareil.</string>
+    <string name="settings_secure_store_error">Le stockage sécurisé est indisponible.</string>
     <string name="settings_sync_saved_testing">Enregistré. Test de connexion…</string>
     <string name="settings_sync_connected">Connecté ✓ (%1$s activités sur le serveur)</string>
     <string name="settings_error">Erreur : %1$s</string>

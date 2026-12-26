@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Keep the activity library. Credentials, device grants, in-progress access and map caches
+     are tied to the current installation. Include the legacy files during migration too. -->
+<full-backup-content>
+    <exclude domain="sharedpref" path="endurain_prefs.xml" />
+    <exclude domain="sharedpref" path="endurain_secure.xml" />
+    <exclude domain="sharedpref" path="webdav_prefs.xml" />
+    <exclude domain="sharedpref" path="webdav_secure.xml" />
+    <exclude domain="sharedpref" path="map_keys_secure.xml" />
+    <exclude domain="sharedpref" path="recording_premium.xml" />
+    <exclude domain="sharedpref" path="folder_export_prefs.xml" />
+    <exclude domain="sharedpref" path="offline_maps.xml" />
+    <exclude domain="file" path="mbtiles/" />
+</full-backup-content>

@@ -53,6 +53,8 @@
     <string name="settings_sync_endurain">Endurain</string>
     <string name="settings_sync_server_label">Server (https://…)</string>
     <string name="settings_sync_api_key_label">API-nøgle (scope activities:upload)</string>
+    <string name="settings_sync_save_error">Kunne ikke gemme. Kontrollér HTTPS-adressen og enhedens sikkerhedsindstillinger.</string>
+    <string name="settings_secure_store_error">Sikker lagring er ikke tilgængelig.</string>
     <string name="settings_sync_saved_testing">Gemt. Tester forbindelse…</string>
     <string name="settings_sync_connected">Forbundet ✓ (%1$s aktiviteter på serveren)</string>
     <string name="settings_error">Fejl: %1$s</string>

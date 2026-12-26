@@ -181,11 +181,15 @@ private fun OnlineTab(current: String?, onSelect: (String) -> Unit) {
             initial = prefs.mapApiKeyFor(provider),
             onDismiss = { keyDialogFor = null },
             onSaved = { key ->
-                prefs.setMapApiKeyFor(provider, key)
+                val saved = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    prefs.setMapApiKeyFor(provider, key)
+                }
+                if (!saved) return@ApiKeyDialog false
                 TileApiKeys.set(provider, key)
                 if (key == null && current == source.id) onSelect(MapSource.DEFAULT.id) // don't leave a disabled map selected
                 keyVersion++
                 keyDialogFor = null
+                true
             },
         )
     }
@@ -200,13 +204,13 @@ private fun ApiKeyDialog(
     source: MapSource,
     initial: String?,
     onDismiss: () -> Unit,
-    onSaved: (String?) -> Unit,
+    onSaved: suspend (String?) -> Boolean,
 ) {
     val scope = rememberCoroutineScope()
     val uriHandler = LocalUriHandler.current
     var key by remember { mutableStateOf(initial.orEmpty()) }
     var checking by remember { mutableStateOf(false) }
-    var failed by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<Int?>(null) }
     val getKeyUrl = when (source.apiKeyProvider) {
         "tracestrack" -> "https://tracestrack.com/"
         else -> null
@@ -220,14 +224,16 @@ private fun ApiKeyDialog(
                 Text(stringResource(R.string.maps_api_key_help), style = MaterialTheme.typography.bodyMedium)
                 OutlinedTextField(
                     value = key,
-                    onValueChange = { key = it; failed = false },
+                    onValueChange = { key = it; error = null },
+                    enabled = !checking,
+                    visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
                     singleLine = true,
                     label = { Text(stringResource(R.string.maps_api_key_label)) },
                     modifier = Modifier.fillMaxWidth(),
                 )
-                if (failed) {
+                error?.let {
                     Text(
-                        stringResource(R.string.maps_api_key_bad),
+                        stringResource(it),
                         color = MaterialTheme.colorScheme.error,
                         style = MaterialTheme.typography.bodySmall,
                     )
@@ -238,7 +244,13 @@ private fun ApiKeyDialog(
                     }
                 }
                 if (initial != null) {
-                    TextButton(onClick = { onSaved(null) }, contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp)) {
+                    TextButton(enabled = !checking, onClick = {
+                        scope.launch {
+                            checking = true
+                            if (!onSaved(null)) error = R.string.settings_secure_store_error
+                            checking = false
+                        }
+                    }, contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp)) {
                         Text(stringResource(R.string.maps_api_key_clear), color = MaterialTheme.colorScheme.error)
                     }
                 }
@@ -249,11 +261,15 @@ private fun ApiKeyDialog(
                 enabled = key.isNotBlank() && !checking,
                 onClick = {
                     checking = true
-                    failed = false
+                    error = null
                     scope.launch {
-                        val ok = MapKeyVerifier.verify(source, key.trim())
+                        val candidate = key.trim()
+                        error = when {
+                            !MapKeyVerifier.verify(source, candidate) -> R.string.maps_api_key_bad
+                            !onSaved(candidate) -> R.string.settings_secure_store_error
+                            else -> null
+                        }
                         checking = false
-                        if (ok) onSaved(key.trim()) else failed = true
                     }
                 },
             ) {

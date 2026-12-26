@@ -3,61 +3,15 @@ package cat.rumb.app.data.gpx
 import java.io.InputStream
 import java.util.Locale
 import java.util.zip.ZipInputStream
-import javax.xml.parsers.DocumentBuilderFactory
 
 /**
- * Minimal KML/KMZ reader (DOM, JVM-testable): extracts the first track-like geometry — every
+ * Minimal KML/KMZ reader (streaming, JVM-testable): extracts the first track-like geometry — every
  * `LineString/coordinates` (lon,lat[,ele] triplets) plus `gx:Track` `gx:coord` points — into a
  * [GpxRoute]. KMZ is a zip whose first `*.kml` entry is the document.
  */
 object Kml {
 
-    fun read(input: InputStream): GpxRoute {
-        val factory = DocumentBuilderFactory.newInstance().apply { isNamespaceAware = false }
-        val doc = factory.newDocumentBuilder().parse(input)
-        doc.documentElement.normalize()
-
-        val name = doc.getElementsByTagName("name")
-            .let { if (it.length > 0) it.item(0).textContent?.trim() else null }
-
-        val points = mutableListOf<GpxPoint>()
-
-        // <LineString><coordinates>lon,lat[,ele] lon,lat[,ele] …</coordinates></LineString>
-        val coordNodes = doc.getElementsByTagName("coordinates")
-        for (i in 0 until coordNodes.length) {
-            val parent = coordNodes.item(i).parentNode?.nodeName ?: ""
-            if (!parent.contains("LineString") && !parent.contains("LinearRing")) continue
-            coordNodes.item(i).textContent
-                ?.trim()
-                // Collapse spaces around the commas so a non-standard "lon, lat, ele" tuple isn't
-                // shredded into separate tokens by the whitespace split (which would drop every point).
-                ?.replace(Regex("\\s*,\\s*"), ",")
-                ?.split(Regex("\\s+"))
-                ?.forEach { triplet ->
-                    val parts = triplet.split(",")
-                    val lon = parts.getOrNull(0)?.toDoubleOrNull()
-                    val lat = parts.getOrNull(1)?.toDoubleOrNull()
-                    if (lon != null && lat != null) {
-                        points.add(GpxPoint(lat, lon, parts.getOrNull(2)?.toDoubleOrNull()))
-                    }
-                }
-        }
-
-        // <gx:Track><gx:coord>lon lat ele</gx:coord>…</gx:Track>
-        if (points.isEmpty()) {
-            val gxCoords = doc.getElementsByTagName("gx:coord")
-            for (i in 0 until gxCoords.length) {
-                val parts = gxCoords.item(i).textContent?.trim()?.split(Regex("\\s+")) ?: continue
-                val lon = parts.getOrNull(0)?.toDoubleOrNull()
-                val lat = parts.getOrNull(1)?.toDoubleOrNull()
-                if (lon != null && lat != null) {
-                    points.add(GpxPoint(lat, lon, parts.getOrNull(2)?.toDoubleOrNull()))
-                }
-            }
-        }
-
-        return GpxRoute(name, points)
-    }
+    fun read(input: InputStream): GpxRoute = TrackXml(TrackFormat.KML).read(input)
 
     /**
      * Serializes points to a KML document with a single `<LineString>` (lon,lat,ele). KML carries only
@@ -82,20 +36,17 @@ object Kml {
 
     /** Reads a KMZ archive: the first `*.kml` entry is parsed as KML. */
     fun readKmz(input: InputStream): GpxRoute {
-        ZipInputStream(input).use { zip ->
-            var entry = zip.nextEntry
-            while (entry != null) {
-                if (!entry.isDirectory && entry.name.endsWith(".kml", ignoreCase = true)) {
-                    // DOM parser closes the stream; shield the zip with a no-close wrapper.
-                    return read(object : InputStream() {
-                        override fun read() = zip.read()
-                        override fun read(b: ByteArray, off: Int, len: Int) = zip.read(b, off, len)
-                        override fun close() {} // keep the zip open
-                    })
-                }
-                entry = zip.nextEntry
+        ZipInputStream(BoundedInput(input)).use { zip ->
+            // Charge skipped attachments and the document to the same decompressed byte budget.
+            // ZipInputStream.nextEntry would otherwise inflate skipped entries outside the budget.
+            val contents = BoundedInput(zip)
+            val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+            repeat(1024) {
+                val entry = zip.nextEntry ?: return GpxRoute(null, emptyList())
+                if (!entry.isDirectory && entry.name.endsWith(".kml", ignoreCase = true)) return read(contents)
+                while (contents.read(buffer) != -1) { /* consume with the shared limit */ }
             }
+            throw java.io.IOException("Massa fitxers dins del KMZ")
         }
-        return GpxRoute(null, emptyList())
     }
 }

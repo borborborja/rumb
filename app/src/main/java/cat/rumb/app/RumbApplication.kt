@@ -5,9 +5,13 @@ import android.content.Context
 import androidx.room.Room
 import cat.rumb.app.data.endurain.EndurainRepository
 import cat.rumb.app.data.prefs.EndurainPreferences
+import cat.rumb.app.data.prefs.WebDavPreferences
 import cat.rumb.app.data.tracks.CompetitionRepository
 import cat.rumb.app.data.tracks.RumbDatabase
 import cat.rumb.app.data.tracks.TrackRepository
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import okhttp3.OkHttpClient
 import org.maplibre.android.MapLibre
 import org.maplibre.android.module.http.HttpRequestUtil
@@ -52,6 +56,11 @@ class RumbApplication : Application() {
         super.onCreate()
         premiumManager.start()
         cat.rumb.app.data.debug.DebugLog.install()
+        // Migrate old sync settings even if the user never reopens the settings screen.
+        CoroutineScope(Dispatchers.IO).launch {
+            EndurainPreferences.get(this@RumbApplication).isConfigured
+            WebDavPreferences.get(this@RumbApplication).isConfigured
+        }
         // MapLibre requires a one-time init before any MapView is created.
         MapLibre.getInstance(this)
         cat.rumb.app.data.debug.DebugLog.i("App", "MapLibre inicialitzat")

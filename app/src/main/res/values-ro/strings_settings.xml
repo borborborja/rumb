@@ -53,6 +53,8 @@
     <string name="settings_sync_endurain">Endurain</string>
     <string name="settings_sync_server_label">Server (https://…)</string>
     <string name="settings_sync_api_key_label">Cheie API (scope activities:upload)</string>
+    <string name="settings_sync_save_error">Salvarea a eșuat. Verifică adresa HTTPS și setările de securitate ale dispozitivului.</string>
+    <string name="settings_secure_store_error">Stocarea securizată nu este disponibilă.</string>
     <string name="settings_sync_saved_testing">Salvat. Se testează conexiunea…</string>
     <string name="settings_sync_connected">Conectat ✓ (%1$s activități pe server)</string>
     <string name="settings_error">Eroare: %1$s</string>

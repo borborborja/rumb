@@ -1,12 +1,10 @@
 package cat.rumb.app.data.gpx
 
 import cat.rumb.app.data.opentracks.model.GeoPoint
-import org.w3c.dom.Element
 import java.io.InputStream
 import java.io.StringWriter
 import java.time.Instant
 import java.util.Locale
-import javax.xml.parsers.DocumentBuilderFactory
 
 /** A single GPX track point with optional elevation/time and sensor extensions. */
 data class GpxPoint(
@@ -28,45 +26,12 @@ data class GpxPoint(
 data class GpxRoute(val name: String?, val points: List<GpxPoint>)
 
 /**
- * Minimal GPX 1.1 reader/writer. Uses DOM so it runs identically on Android and the plain JVM
- * (Android lacks StAX). Reads trkpt (and rtept/wpt as fallback) coordinates + ele + time.
+ * Minimal GPX 1.1 reader/writer. Streams XML on Android and the JVM.
+ * Reads trkpt (and rtept/wpt as fallback) coordinates + ele + time.
  */
 object Gpx {
 
-    fun read(input: InputStream): GpxRoute {
-        val factory = DocumentBuilderFactory.newInstance().apply { isNamespaceAware = true }
-        val doc = factory.newDocumentBuilder().parse(input)
-        doc.documentElement.normalize()
-
-        val name = doc.getElementsByTagNameNS("*", "name").let { if (it.length > 0) it.item(0).textContent?.trim() else null }
-
-        val points = mutableListOf<GpxPoint>()
-        // Prefer trkpt, then rtept, then wpt.
-        for (tag in listOf("trkpt", "rtept", "wpt")) {
-            val nodes = doc.getElementsByTagNameNS("*", tag)
-            if (nodes.length == 0) continue
-            for (i in 0 until nodes.length) {
-                val el = nodes.item(i) as? Element ?: continue
-                val lat = el.getAttribute("lat").toDoubleOrNull() ?: continue
-                val lon = el.getAttribute("lon").toDoubleOrNull() ?: continue
-                val ele = childText(el, "ele")?.toDoubleOrNull()
-                val time = childText(el, "time")?.let { parseTrackTime(it) }
-                // Namespace prefixes are chosen by the exporter; match local names so sensor
-                // extensions work with any prefix, including the unprefixed variants.
-                val hr = childText(el, "hr")?.toDoubleOrNull()
-                val cad = childText(el, "cad")?.toDoubleOrNull()
-                val power = childText(el, "power")?.toDoubleOrNull()
-                points.add(GpxPoint(lat, lon, ele, time, heartRate = hr, cadence = cad, power = power))
-            }
-            if (points.isNotEmpty()) break
-        }
-        return GpxRoute(name, points)
-    }
-
-    private fun childText(parent: Element, tag: String): String? {
-        val nodes = parent.getElementsByTagNameNS("*", tag)
-        return if (nodes.length > 0) nodes.item(0).textContent?.trim() else null
-    }
+    fun read(input: InputStream): GpxRoute = TrackXml(TrackFormat.GPX).read(input)
 
     /**
      * Serializes points to a GPX 1.1 track document. Sensor data (heart rate, cadence, power), when

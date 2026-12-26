@@ -53,6 +53,8 @@
     <string name="settings_sync_endurain">Endurain</string>
     <string name="settings_sync_server_label">Server (https://…)</string>
     <string name="settings_sync_api_key_label">Chiave API (scope activities:upload)</string>
+    <string name="settings_sync_save_error">Salvataggio non riuscito. Controlla l’indirizzo HTTPS e le impostazioni di sicurezza del dispositivo.</string>
+    <string name="settings_secure_store_error">Archiviazione sicura non disponibile.</string>
     <string name="settings_sync_saved_testing">Salvato. Test della connessione…</string>
     <string name="settings_sync_connected">Connesso ✓ (%1$s attività sul server)</string>
     <string name="settings_error">Errore: %1$s</string>

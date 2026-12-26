@@ -53,6 +53,8 @@
     <string name="settings_sync_endurain">Endurain</string>
     <string name="settings_sync_server_label">Servidor (https://…)</string>
     <string name="settings_sync_api_key_label">API key (scope activities:upload)</string>
+    <string name="settings_sync_save_error">No se ha podido guardar. Comprueba la dirección HTTPS y los ajustes de seguridad del dispositivo.</string>
+    <string name="settings_secure_store_error">El almacenamiento seguro no está disponible.</string>
     <string name="settings_sync_saved_testing">Guardado. Probando conexión…</string>
     <string name="settings_sync_connected">Conectado ✓ (%1$s actividades en el servidor)</string>
     <string name="settings_error">Error: %1$s</string>

@@ -53,6 +53,8 @@
     <string name="settings_sync_endurain">Endurain</string>
     <string name="settings_sync_server_label">Palvelin (https://…)</string>
     <string name="settings_sync_api_key_label">API-avain (scope activities:upload)</string>
+    <string name="settings_sync_save_error">Tallennus epäonnistui. Tarkista HTTPS-osoite ja laitteen suojausasetukset.</string>
+    <string name="settings_secure_store_error">Suojattu tallennustila ei ole käytettävissä.</string>
     <string name="settings_sync_saved_testing">Tallennettu. Testataan yhteyttä…</string>
     <string name="settings_sync_connected">Yhdistetty ✓ (%1$s aktiviteettia palvelimella)</string>
     <string name="settings_error">Virhe: %1$s</string>

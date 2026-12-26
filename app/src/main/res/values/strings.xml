@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Rumb</string>
-    <string name="viewer_title">Rumb</string>
-    <string name="attribution_icgc">© Institut Cartogràfic i Geològic de Catalunya (ICGC)</string>
-    <string name="attribution_osm">© OpenStreetMap contributors</string>
+    <string name="app_name" translatable="false">Rumb</string>
+    <string name="viewer_title" translatable="false">Rumb</string>
+    <string name="attribution_icgc" translatable="false">© Institut Cartogràfic i Geològic de Catalunya (ICGC)</string>
+    <string name="attribution_osm" translatable="false">© OpenStreetMap contributors</string>
 </resources>
