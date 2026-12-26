@@ -2,7 +2,11 @@ package cat.rumb.app.data.map
 
 import android.content.ContentResolver
 import android.content.Context
+import android.database.sqlite.SQLiteDatabase
 import android.net.Uri
+import android.provider.OpenableColumns
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
@@ -158,18 +162,54 @@ class OfflineMapStore private constructor(private val context: Context) {
         return listOf(w, s, e, n)
     }
 
-    /** Copies an MBTiles from a SAF [uri] into private storage and registers it. */
-    fun import(resolver: ContentResolver, uri: Uri, name: String): OfflineMap {
-        val safe = name.replace(Regex("[^A-Za-z0-9._-]"), "_").ifBlank { "map" }
-        val dest = File(dir, if (safe.endsWith(".mbtiles")) safe else "$safe.mbtiles")
-        resolver.openInputStream(uri).use { input ->
-            requireNotNull(input) { "Cannot open $uri" }
-            dest.outputStream().use { input.copyTo(it) }
+    /** Older SAF imports used an opaque provider id. Display the embedded title where available.
+     * The old selection id and registry stay intact, including when a legacy file has no metadata. */
+    suspend fun forPicker(): List<OfflineMap> = withContext(Dispatchers.IO) {
+        list().map { map ->
+            if (map.sourceId != null || !map.name.matches(opaqueId)) map
+            else archiveTitle(File(map.path))?.let { map.copy(name = it) } ?: map
         }
-        val map = OfflineMap(name = name.removeSuffix(".mbtiles"), path = dest.absolutePath)
-        mutate { it.filterNot { m -> m.path == map.path } + map }
-        return map
     }
+
+    /** A provider's display name is a label, never a storage path. An interrupted or duplicate
+     * import must not overwrite an existing archive, including a generated per-source map. */
+    fun import(resolver: ContentResolver, uri: Uri, fallback: String): OfflineMap {
+        val label = runCatching {
+            resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
+                val column = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+                if (column >= 0 && cursor.moveToFirst()) cursor.getString(column) else null
+            }
+        }.getOrNull()
+        val dest = File.createTempFile("import-", ".mbtiles", dir)
+        try {
+            resolver.openInputStream(uri).use { input ->
+                requireNotNull(input) { "No es pot obrir el mapa" }
+                dest.outputStream().use { input.copyTo(it) }
+            }
+            require(dest.length() > 0) { "El mapa és buit" }
+            val name = mapLabel(label) ?: archiveTitle(dest) ?: mapLabel(uri.lastPathSegment) ?: fallback
+            return synchronized(LOCK) {
+                val maps = list()
+                val unique = uniqueMapName(name, maps.map { it.name }.toSet())
+                val map = OfflineMap(name = unique, path = dest.absolutePath)
+                save(maps + map)
+                map
+            }
+        } catch (e: Exception) {
+            dest.delete()
+            throw e
+        }
+    }
+
+    private fun archiveTitle(file: File): String? = runCatching {
+        SQLiteDatabase.openDatabase(
+            file.path, null, SQLiteDatabase.OPEN_READONLY or SQLiteDatabase.NO_LOCALIZED_COLLATORS,
+        ).use { db ->
+            db.rawQuery("SELECT substr(value,1,120) FROM metadata WHERE name='name' LIMIT 1", null).use {
+                if (it.moveToFirst()) mapLabel(it.getString(0)) else null
+            }
+        }
+    }.getOrNull()
 
     /** Directory where generated/imported MBTiles live. */
     val mbtilesDir: File get() = dir
@@ -198,6 +238,19 @@ class OfflineMapStore private constructor(private val context: Context) {
     }
 
     companion object {
+        private val opaqueId = Regex("(?:msf|msd|raw):[0-9]+|[0-9]+")
+
+        internal fun mapLabel(value: String?): String? = value?.substringAfterLast('/')?.trim()
+            ?.replace(Regex("(?i)\\.mbtiles$"), "")?.trim()?.take(120)
+            ?.takeIf { it.isNotBlank() && !it.matches(opaqueId) }
+
+        internal fun uniqueMapName(title: String, names: Set<String>): String {
+            if (title !in names) return title
+            var n = 2
+            while ("$title ($n)" in names) n++
+            return "$title ($n)"
+        }
+
         private val LOCK = Any()
         private const val KEY = "maps"
         private const val LEGACY_MIN_ZOOM = 9

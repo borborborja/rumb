@@ -2,14 +2,17 @@ package cat.rumb.app.wear
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.net.Uri
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import cat.rumb.app.data.map.BoundingBox
 import cat.rumb.app.data.map.MbtilesWriter
 import cat.rumb.app.data.map.OfflineMap
+import cat.rumb.app.data.map.OfflineMapStore
 import cat.rumb.app.data.map.TileMath
 import cat.rumb.wearlink.MapPack
 import cat.rumb.wearlink.MapTile
+import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -33,6 +36,30 @@ class MapExportTest {
     private val id = UUID.randomUUID().toString()
 
     @After fun cleanUp() { dir.deleteRecursively() }
+
+    @Test fun duplicateImportsAndLegacyDisplayNamesKeepTheOriginalMapIntact() = runBlocking {
+        val store = OfflineMapStore.get(context)
+        val label = "Girona · $id"
+        MbtilesWriter(archive).use {
+            it.writeMetadata(label, area, 14, 14, "© Girona")
+            it.putTile(14, 123, 123, byteArrayOf(1, 2, 3))
+        }
+        val original = archive.readBytes()
+        val copies = mutableListOf<OfflineMap>()
+        try {
+            val first = store.import(context.contentResolver, Uri.fromFile(archive), "map").also(copies::add)
+            val second = store.import(context.contentResolver, Uri.fromFile(archive), "map").also(copies::add)
+            assertFalse(first.path == second.path)
+            assertFalse(first.name == second.name)
+            store.register(first.copy(name = "msf:1000000020"))
+            assertEquals(label, store.forPicker().single { it.path == first.path }.name)
+            assertEquals("msf:1000000020", store.byPath(first.path)?.name)
+            assertArrayEquals(original, File(first.path).readBytes())
+            assertArrayEquals(original, File(second.path).readBytes())
+        } finally {
+            copies.forEach(store::delete)
+        }
+    }
 
     @Test fun overlappingWindowsSelectOnlyRequestedTilesAndConvertTmsRowsBackToXyz() {
         val raster = ByteArrayOutputStream().apply output@{

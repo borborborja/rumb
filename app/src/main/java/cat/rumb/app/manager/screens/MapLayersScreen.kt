@@ -35,6 +35,7 @@ import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -63,6 +64,9 @@ import cat.rumb.app.data.map.OfflineMapStore
 import cat.rumb.app.data.map.TileApiKeys
 import cat.rumb.app.data.prefs.ViewerPreferences
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.CancellationException
 import java.io.File
 
 @Composable
@@ -289,13 +293,29 @@ private fun OfflineTab(
     onOpenSectors: (String) -> Unit,
 ) {
     val context = LocalContext.current
-    var maps by remember { mutableStateOf(store.list()) }
+    val scope = rememberCoroutineScope()
+    var maps by remember { mutableStateOf(emptyList<OfflineMap>()) }
+    var refresh by remember { mutableIntStateOf(0) }
+    var importing by remember { mutableStateOf(false) }
+    LaunchedEffect(store, refresh) { maps = store.forPicker() }
 
     val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null && cat.rumb.app.RumbApplication.from(context).premiumManager.state.value.hasPremium) {
-            val name = uri.lastPathSegment?.substringAfterLast('/') ?: context.getString(R.string.maps_default_map_name)
-            runCatching { store.import(context.contentResolver, uri, name) }
-            maps = store.list()
+            importing = true
+            scope.launch {
+                try {
+                    withContext(Dispatchers.IO) {
+                        store.import(context.contentResolver, uri, context.getString(R.string.maps_default_map_name))
+                    }
+                    refresh++
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    android.widget.Toast.makeText(context, R.string.home_import_error, android.widget.Toast.LENGTH_LONG).show()
+                } finally {
+                    importing = false
+                }
+            }
         }
     }
 
@@ -307,9 +327,10 @@ private fun OfflineTab(
         OutlinedButton(
             onClick = { importLauncher.launch(arrayOf("application/octet-stream", "*/*")) },
             modifier = Modifier.weight(1f),
+            enabled = !importing,
         ) {
             Icon(Icons.Filled.Download, contentDescription = null)
-            Text("  " + stringResource(R.string.maps_import_mbtiles))
+            Text("  " + stringResource(if (importing) R.string.debug_loading else R.string.maps_import_mbtiles))
         }
     }
 
@@ -329,7 +350,7 @@ private fun OfflineTab(
             isActive = current == map.selectionId,
             onUse = { onUse(map.selectionId) },
             onManage = { onOpenSectors(map.path) },
-            onDelete = { store.delete(map); maps = store.list() },
+            onDelete = { store.delete(map); refresh++ },
         )
     }
 }

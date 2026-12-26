@@ -10,6 +10,21 @@ class OfflineMapModelTest {
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
 
     @Test
+    fun mapLabelsPreserveUnicodeAndHideOpaqueProviderIds() {
+        assertThat(OfflineMapStore.mapLabel("Girona · Àger.MBTILES")).isEqualTo("Girona · Àger")
+        assertThat(OfflineMapStore.mapLabel("folder/La costa.mbtiles")).isEqualTo("La costa")
+        assertThat(OfflineMapStore.mapLabel("msf:1000000020")).isNull()
+        assertThat(OfflineMapStore.mapLabel("  ")).isNull()
+    }
+
+    @Test
+    fun duplicateNamesKeepBothMapsAddressable() {
+        val existing = setOf("Girona", "Girona (2)", "Ripoll")
+        assertThat(OfflineMapStore.uniqueMapName("Girona", existing)).isEqualTo("Girona (3)")
+        assertThat(OfflineMapStore.uniqueMapName("Olot", existing)).isEqualTo("Olot")
+    }
+
+    @Test
     fun legacyRecordWithoutSectorsDecodes() {
         // A record persisted before per-sector tracking existed.
         val legacy = """[{"name":"ICGC Topogràfic · àrea","path":"/x/a.mbtiles",

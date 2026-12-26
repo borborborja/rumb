@@ -10,6 +10,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -20,6 +21,7 @@ import cat.rumb.app.R
 import cat.rumb.app.RumbApplication
 import cat.rumb.app.data.gpx.GpxPoint
 import cat.rumb.app.data.map.OfflineMapStore
+import cat.rumb.app.data.map.OfflineMap
 import cat.rumb.app.data.premium.PremiumFeature
 import cat.rumb.app.data.premium.PremiumFeaturePolicy
 import cat.rumb.app.data.tracks.ActivityTypes
@@ -66,7 +68,9 @@ fun WearRouteButton(route: FollowTrackEntity, points: List<GpxPoint>, onUpgrade:
         Icon(Icons.Filled.Watch, contentDescription = null)
         Text("  " + stringResource(R.string.routes_send_wear))
     }
-    val maps = remember(route.id) { OfflineMapStore.get(context).list().filter { it.canSend() } }
+    val maps by produceState<List<OfflineMap>>(emptyList(), route.id) {
+        value = OfflineMapStore.get(context).forPicker().filter { it.canSend() }
+    }
     if (maps.isNotEmpty()) {
         WearMapButton(maps, route = route, points = points, onUpgrade = onUpgrade)
     }
