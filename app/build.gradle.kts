@@ -14,8 +14,8 @@ android {
         applicationId = "cat.rumb.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 175
-        versionName = "1.90.4"
+        versionCode = 176
+        versionName = "1.91.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         manifestPlaceholders["rumbWearListener"] = "cat.rumb.app.wear.PhoneListener"
     }

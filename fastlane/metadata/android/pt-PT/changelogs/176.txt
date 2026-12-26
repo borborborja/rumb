@@ -1,0 +1,1 @@
+Melhorias no filtro GPS e na importação de GPX, KML e TCX. As credenciais são guardadas de forma cifrada e os registos de diagnóstico expõem menos dados sensíveis. Endurain e WebDAV exigem HTTPS. Podes descarregar áreas do ICGC e do IGN ou importar MBTiles.

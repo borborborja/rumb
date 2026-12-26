@@ -15,8 +15,8 @@ android {
         applicationId = "cat.rumb.app"
         minSdk = 30
         targetSdk = 36
-        versionCode = 1_000_175
-        versionName = "1.90.4"
+        versionCode = 1_000_176
+        versionName = "1.91.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         manifestPlaceholders["rumbWearListener"] = "cat.rumb.wear.sync.WatchListener"
     }

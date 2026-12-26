@@ -1,0 +1,1 @@
+Amélioration du filtrage GPS et de l’import GPX, KML et TCX. Les identifiants sont stockés sous forme chiffrée et les journaux de diagnostic contiennent moins de données sensibles. Endurain et WebDAV nécessitent HTTPS. Vous pouvez télécharger des zones ICGC et IGN ou importer des MBTiles.

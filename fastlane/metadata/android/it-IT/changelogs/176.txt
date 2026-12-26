@@ -1,0 +1,1 @@
+Migliorati il filtro GPS e l’importazione di GPX, KML e TCX. Le credenziali sono salvate in forma cifrata e i registri diagnostici espongono meno dati sensibili. Endurain e WebDAV richiedono HTTPS. Puoi scaricare aree da ICGC e IGN o importare MBTiles.

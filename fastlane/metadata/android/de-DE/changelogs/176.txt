@@ -1,0 +1,1 @@
+Bessere GPS-Filterung und verbesserter GPX-, KML- und TCX-Import. Zugangsdaten werden verschlüsselt gespeichert. Diagnoseprotokolle enthalten weniger sensible Angaben. Endurain und WebDAV benötigen HTTPS. Kartenbereiche von ICGC und IGN lassen sich herunterladen und MBTiles importieren.

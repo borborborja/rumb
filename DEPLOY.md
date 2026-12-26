@@ -5,8 +5,9 @@ commit — `AGENTS.md` y cualquier agente remiten aquí.
 
 ## Descargar la app
 
-- **Última versión estable**: <https://github.com/borborborja/rumb/releases/latest>
-  → asset `Rumb-vX.Y.Z.apk` (APK firmada; instala sobre la anterior sin desinstalar).
+- La [última versión estable](https://github.com/borborborja/rumb/releases/latest) ofrece
+  `Rumb-vX.Y.Z.apk` para el móvil y `WearOS-Rumb-vX.Y.Z.apk` para el reloj. Instala cada
+  una en el dispositivo correspondiente. Consulta la [guía del reloj](docs/wear-os.md).
 - Todas las versiones: <https://github.com/borborborja/rumb/releases>.
 - La APK se firma siempre con la misma clave (keystore en secrets de CI), así que las
   actualizaciones son in-place. Una APK compilada en local va firmada con la clave *debug*
@@ -33,31 +34,38 @@ commit — `AGENTS.md` y cualquier agente remiten aquí.
    git push origin main vX.Y.Z
    ```
 5. CI (`.github/workflows/release.yml`) compila `:app:assembleGithubRelease` y
-   `:wear:assembleRelease` con la misma clave. Publica el APK del móvil como
-   `Rumb-vX.Y.Z.apk` y el APK del reloj dentro de `Rumb-Wear-vX.Y.Z.zip`.
-   El ZIP evita que los actualizadores antiguos que eligen el primer APK instalen el del reloj.
-   Tarda ~5-6 min. Verifica en <https://github.com/borborborja/rumb/actions> que el run
-   del tag acaba en verde y que el release tiene la APK adjunta.
+   `:wear:assembleRelease` con la misma clave. `scripts/verify_release.sh` verifica las
+   dos firmas contra la huella pública del certificado de GitHub, los requisitos de
+   hardware, el paquete, los códigos de versión, el nombre de versión y el tag.
+6. `scripts/publish_release.sh` crea un borrador y usa las notas de
+   `.github/releases/vX.Y.Z.md` si existen. Sube primero `Rumb-vX.Y.Z.apk` y después
+   `WearOS-Rumb-vX.Y.Z.apk`. Mantén este orden y estos prefijos. Las versiones hasta
+   1.90.4 descargan el primer APK devuelto por la API. El script comprueba el orden,
+   el estado y los SHA-256 devueltos por GitHub antes de publicar y al terminar.
+   Si se interrumpe, revisa el borrador y los archivos antes de volver a publicar.
+   Comprueba en [Actions](https://github.com/borborborja/rumb/actions) que ambos workflows
+   del tag terminan bien y que la versión publicada tiene dos APK.
 
 ### Coherencia de versiones (la regla de oro)
 
-`versionName` (gradle) == tag sin la `v` == nombre del asset. El workflow nombra la APK a
-partir del tag (`Rumb-${GITHUB_REF_NAME}.apk`), así que un tag que no coincida con el
-`versionName` publica una APK mal etiquetada. Antes de taguear, comprueba:
+El nombre de los archivos se obtiene del `versionName` del móvil. El workflow se
+detiene si el valor del manifiesto del reloj o la etiqueta no coinciden. Antes de
+crear el tag revisa las dos versiones.
 
 ```bash
-grep versionName app/build.gradle.kts   # debe decir X.Y.Z del tag que vas a crear
+grep -E 'versionName|versionCode' app/build.gradle.kts wear/build.gradle.kts
 ```
 
 ## Build de prueba (sin publicar release)
 
-Para probar en el móvil antes de publicar: el mismo workflow tiene disparo manual, que
-compila y firma la APK pero la deja como **artifact** (sin crear release):
+Una ejecución manual del mismo workflow deja los dos APK firmados y `SHA256SUMS`
+como **artifact** privado de la ejecución, sin crear una release.
 
 ```bash
 gh workflow run release.yml --ref main
 # al acabar (~6 min):
-gh run download --name Rumb-apk        # o desde la pestaña Actions → Artifacts
+gh run download --name Rumb-apk --dir downloads/candidate
+(cd downloads/candidate && sha256sum --check SHA256SUMS)
 ```
 
 Requiere `gh` autenticado con scopes `repo` + `workflow`.
@@ -199,8 +207,8 @@ en `src/play`. `src/store` contiene la sección informativa de versión/privacid
 sin servidor LAN. F-Droid no incluye el actualizador de GitHub, su permiso de instalación,
 NanoHTTPD, el servidor LAN ni el enlace de Wear OS. `usesCleartextTraffic=false` también se aplica a esta edición.
 
-La receta del tag histórico `v1.90.4` sigue correspondiendo a ese código. En el siguiente
-bloque de compilación que incluya Wear OS, añade a `rm` las rutas `wear`, `wearlink`,
+La receta del tag histórico `v1.90.4` sigue correspondiendo a ese código. Desde
+`v1.91.0`, la receta añade a `rm` las rutas `wear`, `wearlink`,
 `app/src/withWear`, `app/src/androidTestGithub` y `app/src/testGithub/java/cat/rumb/app/wear`.
 En `prebuild` elimina también las declaraciones `play-services-wearable` y
 `coroutines-play-services` de `../gradle/libs.versions.toml`. Mantén `core` en la copia.

@@ -1,0 +1,1 @@
+Millores del filtratge GPS i de la lectura de fitxers GPX, KML i TCX. Les credencials es guarden xifrades i se’n redueix l’exposició als registres de diagnòstic. Endurain i WebDAV requereixen HTTPS. Pots descarregar zones d’ICGC i IGN o importar MBTiles.

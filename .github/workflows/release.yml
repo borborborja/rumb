@@ -32,35 +32,40 @@ jobs:
       - name: Decode release keystore
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-        run: echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.jks"
+        run: |
+          umask 077
+          test -n "$KEYSTORE_BASE64"
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.jks"
+          test -s "$RUNNER_TEMP/release.jks"
 
-      - name: Build signed release APK
+      - name: Build signed mobile and Wear OS APKs
         env:
           KEYSTORE_FILE: ${{ runner.temp }}/release.jks
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: ./gradlew :app:assembleGithubRelease :wear:assembleRelease --no-daemon
-
-      - name: Rename APK
         run: |
-          mkdir -p dist
-          cp app/build/outputs/apk/github/release/app-github-release.apk "dist/Rumb-${GITHUB_REF_NAME}.apk"
-          # Older phone versions take the first .apk. Keep only the handset APK at top level.
-          cp wear/build/outputs/apk/release/wear-release.apk "Rumb-Wear-${GITHUB_REF_NAME}.apk"
-          zip -j "dist/Rumb-Wear-${GITHUB_REF_NAME}.zip" "Rumb-Wear-${GITHUB_REF_NAME}.apk"
+          test -n "$KEYSTORE_PASSWORD"
+          test -n "$KEY_ALIAS"
+          test -n "$KEY_PASSWORD"
+          ./gradlew :app:assembleGithubRelease :wear:assembleRelease --no-daemon
+
+      - name: Remove temporary signing key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.jks"
+
+      - name: Verify signatures, target devices and versions
+        run: bash scripts/verify_release.sh
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
           name: Rumb-apk
           path: dist/
+          if-no-files-found: error
 
-      - name: Publish GitHub Release
-        if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@v2
-        with:
-          files: |
-            dist/*.apk
-            dist/*.zip
-          generate_release_notes: true
+      - name: Publish verified mobile and Wear OS APKs
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/publish_release.sh

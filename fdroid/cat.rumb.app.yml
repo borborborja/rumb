@@ -32,7 +32,24 @@ Builds:
       - sed -i '/"playImplementation"(libs.billing)/d' build.gradle.kts
       - sed -i '/^billing = /d' ../gradle/libs.versions.toml
 
+  - versionName: 1.91.0
+    versionCode: 176
+    commit: v1.91.0
+    subdir: app
+    gradle:
+      - fdroid
+    rm:
+      - app/src/play
+      - app/src/withWear
+      - app/src/androidTestGithub
+      - app/src/testGithub/java/cat/rumb/app/wear
+      - wear
+      - wearlink
+    prebuild:
+      - sed -i '/"playImplementation"(libs.billing)/d' build.gradle.kts
+      - sed -i '/^billing = /d; /^play-services-wearable = /d; /^coroutines-play-services = /d' ../gradle/libs.versions.toml
+
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
-CurrentVersion: 1.90.4
-CurrentVersionCode: 175
+CurrentVersion: 1.91.0
+CurrentVersionCode: 176
