@@ -50,19 +50,25 @@ def main():
     for a in sys.argv[1:]:
         if a.startswith("--locales"):
             locales = a.split("=", 1)[1].split(",") if "=" in a else sys.argv[sys.argv.index(a) + 1].split(",")
-    modules = [module for module in ("app", "wear", "core") if os.path.isdir(os.path.join(ROOT, module))]
+    sources = {
+        "app": "app/src/main/res",
+        "app/withWear": "app/src/withWear/res",
+        "wear": "wear/src/main/res",
+        "core": "core/src/main/res",
+    }
+    resources = {name: os.path.join(ROOT, path) for name, path in sources.items()
+                 if os.path.isdir(os.path.join(ROOT, path))}
     if locales is None:
         locales = sorted({
             os.path.basename(d)[len("values-"):]
-            for module in modules
-            for d in glob.glob(os.path.join(ROOT, module, "src", "main", "res", "values-*"))
+            for res in resources.values()
+            for d in glob.glob(os.path.join(res, "values-*"))
             if os.path.isdir(d)
         })
-    return max(check(module, locales) for module in modules)
+    return max(check(name, res, locales) for name, res in resources.items())
 
 
-def check(module, locales):
-    res = os.path.join(ROOT, module, "src", "main", "res")
+def check(module, res, locales):
     base_files = sorted(glob.glob(os.path.join(res, "values", "strings_*.xml")))
     base = {}
     for bf in base_files:

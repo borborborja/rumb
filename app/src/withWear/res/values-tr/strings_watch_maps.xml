@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wmap_send">Haritayı saate gönder</string>
+    <string name="wmap_route">Rotayı ve haritayı saate gönder</string>
+    <string name="wmap_corridor">Yalnızca rota yakınındaki indirilmiş harita bölümleri eklenir. Boşluklar olabilir.</string>
+    <string name="wmap_import">Kopyalama izniniz olan raster MBTiles haritaları kullanın.</string>
+    <string name="wmap_empty">Uyumlu harita yok. Önce bu alanı indirin.</string>
+    <string name="wmap_size">%1$.2f MiB</string>
+    <string name="wmap_limit">En fazla %1$d MiB veya %2$s karo. Daha fazla ayrıntı için daha küçük bir alan seçin.</string>
+    <string name="wmap_packing">Harita hazırlanıyor…</string>
+    <string name="wmap_queued">Saatin onayı bekleniyor</string>
+    <string name="wmap_installed">Saat son harita aktarımını onayladı</string>
+    <string name="wmap_space">Harita kaydedilemedi. Saatte yer açın veya daha küçük bir alan gönderin.</string>
+    <string name="wmap_failed">Gönderilemedi. Haritayı ve Google Play hizmetlerini kontrol edin.</string>
+    <string name="routes_send_wear">Saate gönder</string>
+    <string name="routes_wear_queued">Rota Wear OS için sıraya alındı</string>
+    <string name="routes_wear_error">Rota sıraya alınamadı. Google Play hizmetlerini kontrol edin.</string>
+</resources>

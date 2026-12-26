@@ -10,6 +10,8 @@ import androidx.work.workDataOf
 import cat.rumb.wear.data.Delivery
 import cat.rumb.wear.data.Stage
 import cat.rumb.wear.data.WatchDatabase
+import cat.rumb.wear.map.WatchMaps
+import java.io.InputStream
 import cat.rumb.wearlink.Channel
 import cat.rumb.wearlink.Transfer
 import cat.rumb.wearlink.WearLink
@@ -17,13 +19,15 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-class WatchListener : WearLink.Listener(WatchReceiveWorker::class.java, Channel.ROUTE, Channel.RECEIPT)
+class WatchListener : WearLink.Listener(WatchReceiveWorker::class.java, Channel.ROUTE, Channel.RECEIPT, Channel.MAP)
 
 class WatchReceiveWorker(context: Context, params: WorkerParameters) :
-    WearLink.ReceiveWorker(context, params, Channel.ROUTE, Channel.RECEIPT) {
+    WearLink.ReceiveWorker(context, params, Channel.ROUTE, Channel.RECEIPT, Channel.MAP) {
     private val dao get() = WatchDatabase.get(applicationContext).workouts()
 
     override suspend fun receive(track: Transfer) = dao.importRoute(track)
+
+    override suspend fun receiveMap(id: String, input: InputStream) = WatchMaps.get(applicationContext).install(id, input)
 
     override suspend fun acknowledge(id: String) = dao.setDelivery(id, Delivery.SENT)
 }

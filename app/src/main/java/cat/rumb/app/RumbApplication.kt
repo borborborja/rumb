@@ -87,7 +87,7 @@ class RumbApplication : Application() {
             cat.rumb.app.data.prefs.ViewerPreferences.get(this).mapCacheSizeMb,
         )
         // Load user-entered tile API keys so keyed base maps (e.g. Tracestrack) can resolve `{key}`.
-        cat.rumb.app.data.map.TileApiKeys.load(cat.rumb.app.data.prefs.ViewerPreferences.get(this))
+        cat.rumb.app.data.map.TileApiKeys.load(cat.rumb.app.data.prefs.ViewerPreferences.get(this)::mapApiKeyFor)
         // Resolve pending municipalities only after the user has enabled online geocoding.
         if (cat.rumb.app.data.prefs.ViewerPreferences.get(this).onlineGeocodingEnabled) {
             cat.rumb.app.data.tracks.TrackMetadataBackfillWorker.enqueue(this)

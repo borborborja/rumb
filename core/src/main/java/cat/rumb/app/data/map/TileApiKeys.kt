@@ -1,12 +1,11 @@
 package cat.rumb.app.data.map
 
-import cat.rumb.app.data.prefs.ViewerPreferences
 import java.util.concurrent.ConcurrentHashMap
 
 /**
  * Process-wide cache of user-entered tile API keys, keyed by provider (e.g. "tracestrack"). Loaded
  * from prefs at startup and refreshed whenever the user saves a key in Map layers, so the pure URL
- * builders ([MapStyleFactory] and [TileDownloader]) can resolve a source's `{key}` placeholder
+ * builders (MapStyleFactory and TileDownloader) can resolve a source's `{key}` placeholder
  * without threading a Context through every render/download call site.
  */
 object TileApiKeys {
@@ -20,9 +19,9 @@ object TileApiKeys {
     }
 
     /** (Re)loads every keyed provider's stored key from prefs. Call once at startup. */
-    fun load(prefs: ViewerPreferences) {
+    fun load(lookup: (String) -> String?) {
         MapSource.entries.mapNotNull { it.apiKeyProvider }.distinct().forEach { provider ->
-            set(provider, prefs.mapApiKeyFor(provider))
+            set(provider, lookup(provider))
         }
     }
 

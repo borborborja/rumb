@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="maps">Kartor</string>
+    <string name="map_open">Karta</string>
+    <string name="map_layers">Kartlager</string>
+    <string name="map_online">Online</string>
+    <string name="map_offline">Offline</string>
+    <string name="map_center">Centrera</string>
+    <string name="map_plus">Zooma in</string>
+    <string name="map_minus">Zooma ut</string>
+    <string name="map_clear">Rensa cache</string>
+    <string name="map_cleared">Cache rensad</string>
+    <string name="map_zoom">Zoom %1$d – %2$d</string>
+    <string name="map_auto">Automatiskt</string>
+    <string name="map_auto_hint">Sparade kartor, sedan OpenStreetMap</string>
+    <string name="map_saved">Endast sparade kartor</string>
+    <string name="map_trace">Endast spår</string>
+    <string name="map_fit">Visa hela rutten</string>
+    <string name="map_no_tiles">Ingen karta här</string>
+    <string name="map_instructions">Öppna offlinekartor under kartlager i Rumb på mobilen och skicka en karta till klockan.</string>
+    <string name="map_storage">%1$.1f / %2$d MiB</string>
+    <string name="map_bytes">%1$.2f MiB</string>
+    <string name="map_level">Z%1$d</string>
+    <string name="map_credits">Kartkällor</string>
+    <string name="map_problem">Kunde inte uppdatera lagringen</string>
+</resources>

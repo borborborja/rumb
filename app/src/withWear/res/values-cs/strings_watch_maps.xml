@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wmap_send">Odeslat mapu do hodinek</string>
+    <string name="wmap_route">Odeslat trasu a mapu do hodinek</string>
+    <string name="wmap_corridor">Zahrnuty jsou jen stažené části mapy podél trasy. Některé úseky mohou chybět.</string>
+    <string name="wmap_import">Použijte rastrové MBTiles, které smíte kopírovat.</string>
+    <string name="wmap_empty">Chybí kompatibilní mapa. Nejdřív stáhněte oblast.</string>
+    <string name="wmap_size">%1$.2f MiB</string>
+    <string name="wmap_limit">Maximálně %1$d MiB nebo %2$s dlaždic. Pro více detailů vyberte menší oblast.</string>
+    <string name="wmap_packing">Příprava mapy…</string>
+    <string name="wmap_queued">Čeká se na potvrzení z hodinek</string>
+    <string name="wmap_installed">Hodinky potvrdily poslední přenos mapy</string>
+    <string name="wmap_space">Mapu nelze uložit. Uvolněte místo v hodinkách nebo odešlete menší oblast.</string>
+    <string name="wmap_failed">Odeslání selhalo. Zkontrolujte mapu a služby Google Play.</string>
+    <string name="routes_send_wear">Odeslat do hodinek</string>
+    <string name="routes_wear_queued">Trasa ve frontě pro Wear OS</string>
+    <string name="routes_wear_error">Trasu nelze přidat do fronty. Zkontrolujte služby Google Play.</string>
+</resources>

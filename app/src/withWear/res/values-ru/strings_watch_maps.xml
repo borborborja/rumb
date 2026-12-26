@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wmap_send">Отправить карту на часы</string>
+    <string name="wmap_route">Отправить маршрут и карту на часы</string>
+    <string name="wmap_corridor">Будут отправлены только скачанные участки карты вдоль маршрута. Возможны пропуски.</string>
+    <string name="wmap_import">Используйте растровые MBTiles, которые разрешено копировать.</string>
+    <string name="wmap_empty">Нет подходящей карты. Сначала скачайте эту область.</string>
+    <string name="wmap_size">%1$.2f MiB</string>
+    <string name="wmap_limit">До %1$d МиБ или %2$s тайлов. Выберите меньшую область для большей детализации.</string>
+    <string name="wmap_packing">Подготовка карты…</string>
+    <string name="wmap_queued">Ожидание подтверждения с часов</string>
+    <string name="wmap_installed">Часы подтвердили последнюю передачу карты</string>
+    <string name="wmap_space">Карта не сохранена. Освободите место на часах или отправьте меньшую область.</string>
+    <string name="wmap_failed">Ошибка отправки. Проверьте карту и сервисы Google Play.</string>
+    <string name="routes_send_wear">Отправить на часы</string>
+    <string name="routes_wear_queued">Маршрут поставлен в очередь для Wear OS</string>
+    <string name="routes_wear_error">Не удалось добавить маршрут в очередь. Проверьте сервисы Google Play.</string>
+</resources>

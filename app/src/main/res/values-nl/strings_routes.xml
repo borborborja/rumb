@@ -10,9 +10,6 @@
     <string name="routes_distance_km_format">%1$.2f km</string>
     <string name="routes_ascent_m_format">%1$d m</string>
     <string name="routes_source_collection">Bron: %1$s · Collectie: %2$s</string>
-    <string name="routes_send_wear">Naar horloge sturen</string>
-    <string name="routes_wear_queued">Route in wachtrij voor Wear OS</string>
-    <string name="routes_wear_error">Route niet in wachtrij geplaatst. Controleer Google Play-services.</string>
     <string name="routes_follow_this_route">Deze route volgen</string>
     <string name="routes_active_follow_toast">Route actief om te volgen</string>
     <string name="routes_rename">Naam wijzigen</string>

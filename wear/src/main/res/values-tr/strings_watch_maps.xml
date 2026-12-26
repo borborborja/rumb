@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="maps">Haritalar</string>
+    <string name="map_open">Harita</string>
+    <string name="map_layers">Harita katmanları</string>
+    <string name="map_online">Çevrimiçi</string>
+    <string name="map_offline">Çevrimdışı</string>
+    <string name="map_center">Ortala</string>
+    <string name="map_plus">Yakınlaştır</string>
+    <string name="map_minus">Uzaklaştır</string>
+    <string name="map_clear">Önbelleği temizle</string>
+    <string name="map_cleared">Önbellek temizlendi</string>
+    <string name="map_zoom">Yakınlaştırma %1$d – %2$d</string>
+    <string name="map_auto">Otomatik</string>
+    <string name="map_auto_hint">Kayıtlı haritalar, sonra OpenStreetMap</string>
+    <string name="map_saved">Yalnızca kayıtlı haritalar</string>
+    <string name="map_trace">Sadece iz</string>
+    <string name="map_fit">Tüm rotayı göster</string>
+    <string name="map_no_tiles">Burada harita yok</string>
+    <string name="map_instructions">Telefonda Rumb’ın çevrimdışı harita katmanlarını açıp saate bir harita gönderin.</string>
+    <string name="map_storage">%1$.1f / %2$d MiB</string>
+    <string name="map_bytes">%1$.2f MiB</string>
+    <string name="map_level">Z%1$d</string>
+    <string name="map_credits">Harita kaynakları</string>
+    <string name="map_problem">Depolama güncellenemedi</string>
+</resources>

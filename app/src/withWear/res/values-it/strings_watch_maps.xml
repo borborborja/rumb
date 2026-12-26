@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wmap_send">Invia mappa all’orologio</string>
+    <string name="wmap_route">Invia percorso e mappa all’orologio</string>
+    <string name="wmap_corridor">Sono incluse solo le aree scaricate lungo il percorso. Alcuni tratti potrebbero essere scoperti.</string>
+    <string name="wmap_import">Usa MBTiles raster che puoi copiare.</string>
+    <string name="wmap_empty">Nessuna mappa compatibile. Scarica prima l’area.</string>
+    <string name="wmap_size">%1$.2f MiB</string>
+    <string name="wmap_limit">Fino a %1$d MiB o %2$s tessere. Scegli un’area più piccola per più dettagli.</string>
+    <string name="wmap_packing">Preparazione mappa…</string>
+    <string name="wmap_queued">In attesa di conferma dall’orologio</string>
+    <string name="wmap_installed">L’orologio ha confermato l’ultimo invio della mappa</string>
+    <string name="wmap_space">Salvataggio non riuscito. Libera spazio sull’orologio o invia un’area più piccola.</string>
+    <string name="wmap_failed">Invio non riuscito. Verifica la mappa e i servizi Google Play.</string>
+    <string name="routes_send_wear">Invia all’orologio</string>
+    <string name="routes_wear_queued">Percorso in coda per Wear OS</string>
+    <string name="routes_wear_error">Impossibile mettere in coda il percorso. Verifica Google Play Services.</string>
+</resources>

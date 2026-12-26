@@ -54,6 +54,8 @@ android {
         getByName("play").java.srcDir("src/store/java")
         getByName("github").java.srcDir("src/withWear/java")
         getByName("play").java.srcDir("src/withWear/java")
+        getByName("github").res.srcDir("src/withWear/res")
+        getByName("play").res.srcDir("src/withWear/res")
     }
 
     // Stable release signing. In CI the keystore is decoded from a secret and its path/passwords

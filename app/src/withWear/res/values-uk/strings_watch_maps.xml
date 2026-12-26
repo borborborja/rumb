@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wmap_send">Надіслати карту на годинник</string>
+    <string name="wmap_route">Надіслати маршрут і карту на годинник</string>
+    <string name="wmap_corridor">Буде надіслано лише завантажені ділянки карти вздовж маршруту. Можливі пропуски.</string>
+    <string name="wmap_import">Використовуйте растрові MBTiles, які можна копіювати.</string>
+    <string name="wmap_empty">Немає сумісної карти. Спершу завантажте цю ділянку.</string>
+    <string name="wmap_size">%1$.2f MiB</string>
+    <string name="wmap_limit">До %1$d МіБ або %2$s тайлів. Виберіть меншу ділянку для більшої деталізації.</string>
+    <string name="wmap_packing">Підготовка карти…</string>
+    <string name="wmap_queued">Очікування підтвердження з годинника</string>
+    <string name="wmap_installed">Годинник підтвердив останню передачу карти</string>
+    <string name="wmap_space">Не вдалося зберегти карту. Звільніть місце на годиннику або надішліть меншу ділянку.</string>
+    <string name="wmap_failed">Не вдалося надіслати. Перевірте карту та сервіси Google Play.</string>
+    <string name="routes_send_wear">Надіслати на годинник</string>
+    <string name="routes_wear_queued">Маршрут у черзі для Wear OS</string>
+    <string name="routes_wear_error">Не вдалося додати маршрут до черги. Перевірте сервіси Google Play.</string>
+</resources>

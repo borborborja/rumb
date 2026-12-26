@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="maps">Mapas</string>
+    <string name="map_open">Mapa</string>
+    <string name="map_layers">Capas de mapa</string>
+    <string name="map_online">Online</string>
+    <string name="map_offline">Offline</string>
+    <string name="map_center">Centrar</string>
+    <string name="map_plus">Acercar</string>
+    <string name="map_minus">Alejar</string>
+    <string name="map_clear">Vaciar caché</string>
+    <string name="map_cleared">Caché vaciada</string>
+    <string name="map_zoom">Zoom %1$d – %2$d</string>
+    <string name="map_auto">Automático</string>
+    <string name="map_auto_hint">Mapas guardados y después OpenStreetMap</string>
+    <string name="map_saved">Solo mapas guardados</string>
+    <string name="map_trace">Solo trazado</string>
+    <string name="map_fit">Ver ruta completa</string>
+    <string name="map_no_tiles">Sin mapa aquí</string>
+    <string name="map_instructions">En Rumb del móvil, abre Capas de mapa → Offline y envía un mapa al reloj.</string>
+    <string name="map_storage">%1$.1f / %2$d MiB</string>
+    <string name="map_bytes">%1$.2f MiB</string>
+    <string name="map_level">Z%1$d</string>
+    <string name="map_credits">Créditos de los mapas</string>
+    <string name="map_problem">No se pudo actualizar el almacenamiento</string>
+</resources>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wmap_send">Enviar mapa para o relógio</string>
+    <string name="wmap_route">Enviar percurso e mapa para o relógio</string>
+    <string name="wmap_corridor">Inclui apenas o mapa descarregado junto ao percurso. Pode haver troços sem cobertura.</string>
+    <string name="wmap_import">Usa MBTiles raster que possas copiar.</string>
+    <string name="wmap_empty">Não há mapa compatível. Descarrega esta área primeiro.</string>
+    <string name="wmap_size">%1$.2f MiB</string>
+    <string name="wmap_limit">Até %1$d MiB ou %2$s mosaicos. Escolhe uma área menor para mais detalhe.</string>
+    <string name="wmap_packing">A preparar o mapa…</string>
+    <string name="wmap_queued">À espera de confirmação do relógio</string>
+    <string name="wmap_installed">O relógio confirmou o último envio do mapa</string>
+    <string name="wmap_space">Não foi possível guardar o mapa. Liberta espaço no relógio ou envia uma área menor.</string>
+    <string name="wmap_failed">Falha ao enviar. Verifica o mapa e os serviços do Google Play.</string>
+    <string name="routes_send_wear">Enviar para o relógio</string>
+    <string name="routes_wear_queued">Rota em fila para o Wear OS</string>
+    <string name="routes_wear_error">Não foi possível colocar a rota na fila. Verifique os serviços Google Play.</string>
+</resources>

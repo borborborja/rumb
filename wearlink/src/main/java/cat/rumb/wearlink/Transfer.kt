@@ -146,7 +146,8 @@ data class Transfer(
 
 /** Receipts travel on separate paths, so putting an item locally is never mistaken for delivery. */
 enum class Channel(val path: String) {
-    WORKOUT("workout"), ROUTE("route"), RECEIPT("receipt");
+    WORKOUT("workout"), ROUTE("route"), RECEIPT("receipt"),
+    MAP("map"), MAP_RECEIPT("map-receipt"), MAP_REJECTED("map-rejected");
 
     fun path(id: String): String {
         require(Transfer.isTransferId(id)) { "Identificador no vàlid" }

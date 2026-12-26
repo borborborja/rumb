@@ -7,8 +7,8 @@ pensado para ciclismo, running, senderismo y esquí. El nombre viene de la *lín
 - 🛰️ **Motor de grabación propio**: filtrado GPS (precisión, warm-up, anti-jitter, anti-saltos),
   barómetro para el desnivel, auto-pausa, sensores BLE (FC · cadencia · potencia) y recuperación
   tras crash (Room). Lógica de filtrado derivada de [OpenTracks](https://github.com/OpenTracksApp/OpenTracks) (Apache-2.0, ver `NOTICE`).
-- 🗺️ **Mapas OSM e ICGC** (Catalunya) online **y offline** (MBTiles + descarga de sectores),
-  motor **MapLibre GL Native**.
+- 🗺️ **Mapas en línea y sin conexión** con MapLibre GL Native. Consulta OpenStreetMap,
+  descarga sectores de ICGC e IGN o importa tus propios archivos MBTiles.
 - 📊 **HUD configurable por widgets** (editor WYSIWYG arrastrando sobre la vista real) + pantalla
   «Dades» tipo tiles, también editable en vivo.
 - 🧭 **Seguimiento de rutas** con aviso de fuera-de-ruta, zoom adaptativo en giros, orientación
@@ -20,7 +20,7 @@ pensado para ciclismo, running, senderismo y esquí. El nombre viene de la *lín
   ru, sv, tr, uk) — añadir un idioma = una carpeta `values-xx/` (paridad: `scripts/check_i18n.py`).
 - ☁️ **Subida a [Endurain](https://github.com/endurain-project/endurain)** con cola offline.
 - ⌚ **[Wear OS 3 y posteriores](docs/wear-os.md)**. Grabación autónoma con GPS y pulso,
-  pantallas por deporte, vueltas y guía por voz, vibración y trazado. El envío posterior
+  pantallas y mapa por deporte, cartografía sin conexión, vueltas y guía por voz y vibración. El envío posterior
   al móvil es opcional y está disponible con las ediciones GitHub y Google Play.
 - 🔌 **Modo companion opcional**: si abres Rumb desde el dashboard de OpenTracks
   (`de.dennisguse.opentracks`), visualiza esa grabación en vivo (Dashboard API, protocolos 1-3).
@@ -28,8 +28,8 @@ pensado para ciclismo, running, senderismo y esquí. El nombre viene de la *lín
 ## Arquitectura
 
 El teléfono y el reloj se instalan por separado y comparten el identificador `cat.rumb.app`.
-El módulo `:core` contiene la lógica común de grabación, cálculos, seguimiento y avisos.
-`:wearlink` transporta actividades, rutas y confirmaciones con la capa de datos de Wear OS.
+El módulo `:core` contiene la lógica común de grabación, cartografía, cálculos, seguimiento y avisos.
+`:wearlink` transporta actividades, rutas, mapas y confirmaciones con la capa de datos de Wear OS.
 `:wear` contiene las pantallas, el servicio de sensores y la base de datos del reloj.
 El móvil (`:app`) tiene dos puntos de entrada.
 

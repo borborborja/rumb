@@ -17,6 +17,7 @@ import cat.rumb.wear.data.Profile
 import cat.rumb.wear.data.Profiles
 import cat.rumb.wear.data.Stage
 import cat.rumb.wear.data.WatchDatabase
+import cat.rumb.wear.map.WatchMaps
 import cat.rumb.wear.recording.Recorder
 import cat.rumb.wear.recording.Breadcrumb
 import cat.rumb.wear.sync.SendWorker
@@ -32,7 +33,7 @@ import kotlinx.coroutines.withContext
 
 enum class Page {
     HOME, SPORTS, SETTINGS, SCREENS, PAGE, FIELDS, ALERTS, SPOKEN, RECORD, RESET,
-    HISTORY, ROUTES, DETAIL, DELETE, CHOICE, GPS, PULSE,
+    HISTORY, ROUTES, DETAIL, DELETE, CHOICE, GPS, PULSE, MAPS,
 }
 
 enum class Option { LAPS, DISTANCE, TIME, DEVIATION, LANGUAGE }
@@ -41,6 +42,7 @@ class WatchModel(private val app: Application, private val state: SavedStateHand
     private val dao = WatchDatabase.get(app).workouts()
     val library = dao.observe().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
     private val profiles = Profiles(app)
+    val maps = WatchMaps.get(app)
     var profile by mutableStateOf(profiles.load(profiles.selected))
         private set
     var page by mutableStateOf(Page.HOME)
@@ -57,10 +59,11 @@ class WatchModel(private val app: Application, private val state: SavedStateHand
     private val stack = mutableListOf<Page>()
 
     init {
+        viewModelScope.launch { maps.load() }
         viewModelScope.launch(Dispatchers.IO) {
             // A process kill after Room commits but before WorkManager enqueues must not lose a send.
             dao.pendingSends().forEach { SendWorker.queue(app, it) }
-            WearLink.recover(app, WatchReceiveWorker::class.java, Channel.ROUTE, Channel.RECEIPT)
+            WearLink.recover(app, WatchReceiveWorker::class.java, Channel.ROUTE, Channel.RECEIPT, Channel.MAP)
         }
     }
 

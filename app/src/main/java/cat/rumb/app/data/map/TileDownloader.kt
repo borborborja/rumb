@@ -28,7 +28,7 @@ class TileDownloader(
         outFile: File,
         onProgress: suspend (Progress) -> Unit,
     ): Long = withContext(Dispatchers.IO) {
-        require(source.kind == MapSource.Kind.RASTER) { "Només capes raster" }
+        require(source.kind == MapSource.Kind.RASTER && source.offlineAllowed) { "Capa no disponible sense connexió" }
         val total = TileMath.tileCount(bbox, minZoom, maxZoom)
         var done = 0L
         var failed = 0L
@@ -73,22 +73,13 @@ class TileDownloader(
     }
 
     companion object {
-        const val USER_AGENT = "Rumb/1.0 (offline map cache)"
+        const val USER_AGENT = "Rumb/1.91 (Android; https://github.com/borborborja/rumb)"
         private const val PROGRESS_EVERY = 25L
 
         /**
          * Resolves a [MapSource] template to a concrete tile URL: substitutes `{z}/{x}/{y}` and
          * expands `{s}` to a rotating subdomain.
          */
-        fun tileUrl(source: MapSource, z: Int, x: Int, y: Int): String {
-            var url = TileApiKeys.applyKey(source) // resolve `{key}` for keyed providers first
-                .replace("{z}", z.toString())
-                .replace("{x}", x.toString())
-                .replace("{y}", y.toString())
-            source.subdomains?.takeIf { it.isNotEmpty() }?.let { subs ->
-                url = url.replace("{s}", subs[((x + y) % subs.length + subs.length) % subs.length].toString())
-            }
-            return url
-        }
+        fun tileUrl(source: MapSource, z: Int, x: Int, y: Int): String = source.tileUrl(z, x, y)
     }
 }

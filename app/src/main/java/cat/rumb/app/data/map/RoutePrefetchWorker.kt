@@ -48,6 +48,7 @@ class RoutePrefetchWorker(context: Context, params: WorkerParameters) : Coroutin
         if (boxes.isEmpty()) return Result.success()
 
         val source = MapSource.byId(sourceId)
+        if (source.id != sourceId || !source.offlineAllowed) return Result.failure()
         val store = OfflineMapStore.get(applicationContext)
         val outFile = File(
             store.bySourceId(source.id)?.path

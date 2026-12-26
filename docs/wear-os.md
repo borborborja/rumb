@@ -10,6 +10,21 @@ Puedes dejar el móvil en casa. El reloj registra la actividad con su GPS, guard
 </tr>
 </table>
 
+## Instala la versión de GitHub
+
+En [la última publicación](https://github.com/borborborja/rumb/releases/latest), descarga **Rumb-vX.Y.Z.apk** para el teléfono y **WearOS-Rumb-vX.Y.Z.apk** para el reloj. Usa la misma versión en ambos. Para actualizar desde una versión anterior de GitHub, instala encima y conserva los datos de la aplicación. Si Android indica un conflicto de firma, mantén tu instalación. Play, F-Droid y las compilaciones de desarrollo pueden utilizar otros certificados.
+
+Para instalar por ADB, activa temporalmente la depuración inalámbrica del reloj en las opciones de desarrollador. Conecta el ordenador y el reloj a la misma red. Usa el puerto que aparece junto al código para emparejar y el de la pantalla anterior para conectar. Cambia las direcciones, puertos y nombre de archivo por los tuyos. Si ya hay emparejamiento, pasa al segundo comando.
+
+```sh
+adb pair IP_RELOJ:PUERTO_EMPAREJAMIENTO
+adb connect IP_RELOJ:PUERTO_CONEXION
+adb -s IP_RELOJ:PUERTO_CONEXION install -r WearOS-Rumb-v1.91.0.apk
+adb disconnect IP_RELOJ:PUERTO_CONEXION
+```
+
+Desactiva la depuración al terminar. El [emparejamiento de ADB](https://developer.android.com/training/wearables/get-started/debugging) sirve para instalar. Para sincronizar actividades hace falta que el reloj esté vinculado al teléfono Android mediante su aplicación de acompañamiento.
+
 ## Primera salida
 
 1. Abre Rumb en un reloj con **Wear OS 3 o posterior** y GPS propio. Toca el deporte de la primera fila para cambiarlo. El botón de ajustes junto a **Empezar** configura ese deporte.
@@ -40,6 +55,30 @@ El reloj guarda un perfil para correr, caminar, trail running, senderismo, bici 
 
 El reloj utiliza el barómetro cuando está disponible. Si pierde la señal de pulso o el GPS, deja de presentar la lectura instantánea antigua como si fuera actual.
 
+## Prepara mapas para salir sin móvil
+
+<table>
+<tr>
+<td><img src="wear/mapa-giro.png" width="196" alt="Vista de navegación con un giro a 96 metros"></td>
+<td><img src="wear/mapa.png" width="196" alt="Plano de Girona con controles de zoom, capas y centrado"></td>
+<td><img src="wear/mapa-ruta.png" width="196" alt="Recorrido en verde y siguiente tramo en azul en modo avión"></td>
+</tr>
+</table>
+
+Capturas en modo avión con un recorrido simulado. Cartografía de Girona © [Institut Cartogràfic i Geològic de Catalunya](https://www.icgc.cat/es/Geoinformacion-y-mapas/Servicio-de-Mapa-Base), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Rumb superpone el recorrido y los controles.
+
+1. En el móvil, entra en **Capas de mapa → Offline**. Descarga una zona de ICGC o IGN o importa un MBTiles ráster que puedas copiar. Los mapas guardados para seguir rutas también aparecen aquí. La caché temporal de navegación se queda en el móvil.
+2. Usa **Enviar mapa al reloj** para copiar el mapa completo. Si solo necesitas una zona, pulsa **Gestionar sectores**, toca el sector y elige **Enviar mapa al reloj**.
+3. Si vas a seguir un itinerario, abre su ficha y pulsa **Enviar ruta y mapa al reloj**. Se envían la ruta y las imágenes ya descargadas en torno a ella. Si faltan tramos, descarga primero el área que falta. Puedes utilizar **Enviar al reloj** para enviar solo el trazado.
+4. Revisa el tamaño y ajusta el zoom máximo con el deslizador. Cada envío admite hasta 48 MiB y 12.000 imágenes. Rumb conserva niveles completos de detalle. Para ampliar más, elige una zona menor. Espera la confirmación del reloj antes de salir.
+5. En el reloj abre **Mapas** y selecciona la zona recibida. Comprueba en modo avión que puedes recorrer el itinerario. En cada deporte se recuerda tu elección. Para salir sin conexión puedes elegir **Solo mapas guardados** o un mapa concreto. **Solo trazado** conserva las líneas de la ruta sin fondo cartográfico.
+
+**Automático** da prioridad a los mapas guardados que cubren la posición y recurre a OpenStreetMap cuando faltan. También puedes elegir directamente las capas en línea del teléfono que funcionan sin clave. La cartografía en línea necesita conexión y puede consumir batería y datos. Las [teselas públicas de OpenStreetMap](https://operations.osmfoundation.org/policies/tiles/) se consultan en pantalla. El envío admite archivos ráster PNG, JPEG y WebP. No incluye las capas vectoriales ni las claves personales.
+
+Toca el mapa en la última pantalla de grabación, en una ruta o en el historial para abrirlo a pantalla completa. Arrastra para explorar. Usa la corona, los botones **+** y **−** o un doble toque para ampliar. El botón de ubicación sigue tu posición. El encuadre muestra la ruta completa. La pila de capas permite cambiar de mapa durante la actividad. Un toque oculta o muestra los controles. La flecha superior vuelve a las métricas.
+
+El reloj reserva hasta 256 MiB y 60.000 imágenes para zonas guardadas. Si falta espacio, entra en **Mapas → Offline → Borrar** y confirma qué copia quieres eliminar. Los envíos repetidos de la misma zona sustituyen la copia anterior una vez comprobada la nueva. **Vaciar caché** limpia únicamente las imágenes temporales de internet.
+
 ## Sigue una ruta sin cobertura
 
 <table>
@@ -52,7 +91,7 @@ El reloj utiliza el barómetro cuando está disponible. Si pierde la señal de p
 
 1. Abre la ficha de una ruta en el móvil y toca **Enviar al reloj**. En Google Play esta acción sigue el acceso de la función de seguimiento de rutas. La edición de GitHub incluye el seguimiento. Antes de salir, comprueba que la ruta aparece en **Rutas** del reloj.
 2. Abre la ruta o un entrenamiento de **Historial** y pulsa **Seguir esta ruta**. Revisa el deporte y pulsa **Empezar**. Para salir sin guía, quita la ruta seleccionada en la pantalla de inicio.
-3. La última pantalla de la grabación muestra el recorrido con el norte arriba. Toca el dibujo para alternar entre la vista completa y la zona cercana. El azul marca el itinerario, el verde marca lo recorrido, el punto blanco indica tu posición y el amarillo señala el destino.
+3. La última pantalla de la grabación muestra el recorrido con el norte arriba. Toca el dibujo para abrir el mapa completo. El azul marca el itinerario, el verde marca lo recorrido, el punto blanco indica tu posición y el amarillo señala el destino.
 4. El reloj anticipa los giros según la velocidad y vuelve a avisar al llegar al cruce. Si sales del trazado, la flecha roja y los grados indican la dirección hacia el punto más cercano de la ruta. Los metros indican la separación en línea recta. La guía se calcula sobre la geometría guardada, sin callejero, cálculo de caminos transitables ni recálculo de rutas.
 
 | Aviso | Vibración |
@@ -125,6 +164,7 @@ Para las pruebas de integración usa un dispositivo de desarrollo por ejecución
 ### Lista de comprobación en una pareja real
 
 - [ ] Instalar las dos aplicaciones con igual firma, emparejar y abrir ambas. Enviar una ruta del móvil y comprobar que aparece en el reloj.
+- [ ] Enviar un mapa y un sector, esperar la confirmación y comprobar el mapa en modo avión. Cambiar de capa al grabar, girar la corona y volver a centrar. Borrar la copia del reloj y comprobar que el teléfono conserva su mapa.
 - [ ] Desconectar el móvil. Personalizar dos deportes, salir de la aplicación y comprobar que los diseños se conservan.
 - [ ] Grabar al aire libre, comparar distancia y pulso con una referencia, bajar la muñeca, pausar, marcar una vuelta y probar la corona.
 - [ ] Comprobar la voz sin conexión, la vibración, el giro, el desvío y el regreso al trazado. Medir el consumo durante una salida larga.

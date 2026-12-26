@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="maps">Mapy</string>
+    <string name="map_open">Mapa</string>
+    <string name="map_layers">Warstwy mapy</string>
+    <string name="map_online">Online</string>
+    <string name="map_offline">Offline</string>
+    <string name="map_center">Wyśrodkuj</string>
+    <string name="map_plus">Powiększ</string>
+    <string name="map_minus">Pomniejsz</string>
+    <string name="map_clear">Wyczyść pamięć</string>
+    <string name="map_cleared">Pamięć wyczyszczona</string>
+    <string name="map_zoom">Zoom %1$d – %2$d</string>
+    <string name="map_auto">Automatycznie</string>
+    <string name="map_auto_hint">Zapisane mapy, potem OpenStreetMap</string>
+    <string name="map_saved">Tylko zapisane mapy</string>
+    <string name="map_trace">Tylko ślad</string>
+    <string name="map_fit">Pokaż całą trasę</string>
+    <string name="map_no_tiles">Brak mapy</string>
+    <string name="map_instructions">W Rumb na telefonie otwórz warstwy map offline i wyślij mapę na zegarek.</string>
+    <string name="map_storage">%1$.1f / %2$d MiB</string>
+    <string name="map_bytes">%1$.2f MiB</string>
+    <string name="map_level">Z%1$d</string>
+    <string name="map_credits">Źródła map</string>
+    <string name="map_problem">Nie udało się zaktualizować pamięci</string>
+</resources>

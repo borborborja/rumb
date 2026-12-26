@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="maps">Kort</string>
+    <string name="map_open">Kort</string>
+    <string name="map_layers">Kortlag</string>
+    <string name="map_online">Online</string>
+    <string name="map_offline">Offline</string>
+    <string name="map_center">Centrér</string>
+    <string name="map_plus">Zoom ind</string>
+    <string name="map_minus">Zoom ud</string>
+    <string name="map_clear">Ryd cache</string>
+    <string name="map_cleared">Cache ryddet</string>
+    <string name="map_zoom">Zoom %1$d – %2$d</string>
+    <string name="map_auto">Automatisk</string>
+    <string name="map_auto_hint">Gemte kort, derefter OpenStreetMap</string>
+    <string name="map_saved">Kun gemte kort</string>
+    <string name="map_trace">Kun spor</string>
+    <string name="map_fit">Vis hele ruten</string>
+    <string name="map_no_tiles">Intet kort her</string>
+    <string name="map_instructions">Åbn offlinekort under kortlag i Rumb på telefonen og send et kort til uret.</string>
+    <string name="map_storage">%1$.1f / %2$d MiB</string>
+    <string name="map_bytes">%1$.2f MiB</string>
+    <string name="map_level">Z%1$d</string>
+    <string name="map_credits">Kortkilder</string>
+    <string name="map_problem">Kunne ikke opdatere lageret</string>
+</resources>

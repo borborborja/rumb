@@ -24,6 +24,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Route
 import androidx.compose.material.icons.filled.Settings
@@ -150,7 +151,7 @@ private fun InteractiveWatch(model: WatchModel) {
                     item { Action(stringResource(R.string.back)) { Recorder.error.value = null } }
                 }
             }
-            current != null -> WorkoutScreen(current)
+            current != null -> WorkoutScreen(current, model)
             library == null || waiting || starting || model.resolving || saved != null ->
                 CircularProgressIndicator(modifier = Modifier.size(42.dp))
             model.page == Page.GPS || model.page == Page.PULSE -> {
@@ -176,7 +177,7 @@ private fun InteractiveWatch(model: WatchModel) {
             else -> {
                 val page = model.page
                 BackHandler(page != Page.HOME, onBack = model::back)
-                BasicSwipeToDismissBox(onDismissed = model::back, userSwipeEnabled = page != Page.HOME) { background ->
+                BasicSwipeToDismissBox(onDismissed = model::back, userSwipeEnabled = page != Page.HOME && page != Page.MAPS) { background ->
                     if (background) {
                         Image(painterResource(R.drawable.ic_rumb), null, Modifier.align(Alignment.Center))
                     } else {
@@ -190,6 +191,7 @@ private fun InteractiveWatch(model: WatchModel) {
                         stateHolder.SaveableStateProvider(key) {
                             when (page) {
                                 Page.HOME -> Home(model, items.firstOrNull { it.id == model.routeId }, request)
+                                Page.MAPS -> MapsHome(model)
                                 Page.HISTORY, Page.ROUTES, Page.DETAIL, Page.DELETE -> Library(model, items)
                                 else -> ProfileScreen(model)
                             }
@@ -250,6 +252,7 @@ private fun Home(model: WatchModel, route: Outing?, request: () -> Unit) {
             Action(route.title, Icons.Default.Close, stringResource(R.string.remove)) { model.follow(null) }
         }
         item { Action(stringResource(R.string.routes), Icons.Default.Route) { model.move(Page.ROUTES) } }
+        item { Action(stringResource(R.string.maps), Icons.Default.Map) { model.move(Page.MAPS) } }
         item { Action(stringResource(R.string.history), Icons.Default.History) { model.move(Page.HISTORY) } }
     }
 }

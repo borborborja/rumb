@@ -25,7 +25,11 @@ Al pulsar **Enviar a Rumb**, o al activar el envío automático de un deporte, e
 
 Estas transferencias usan la [capa de datos de Wear OS de Google Play Services](https://developer.android.com/training/wearables/data/overview), que puede utilizar Bluetooth o la infraestructura de Google cuando los dispositivos no están conectados directamente. La edición F-Droid no incluye este enlace. El teléfono confirma una importación mediante un identificador de transferencia. Conserva el identificador y la referencia numérica de la actividad para impedir duplicados incluso si la borras. La recepción por sí sola no inicia una subida a Endurain ni a WebDAV.
 
-Puedes borrar las actividades y rutas locales en cada dispositivo. Borrar una copia no borra la otra. Un envío ya en cola puede completarse después de eliminar la copia del reloj.
+Cuando envías un mapa al reloj se transfieren las imágenes descargadas que hayas elegido, sus coordenadas de cuadrícula y niveles de zoom, el nombre, la atribución, la fuente y los identificadores del envío. Estas imágenes revelan la zona seleccionada. No se envían las claves de los proveedores, el archivo completo de la base de datos ni el historial de navegación por el mapa. El reloj confirma si pudo guardar la copia o si rechazó el envío.
+
+Al mostrar el mapa del reloj, **Automático** utiliza mapas guardados y puede consultar OpenStreetMap cuando no encuentra cobertura local. Las capas en línea solicitan las imágenes visibles a su proveedor, que puede deducir la zona consultada. Elige **Solo mapas guardados**, un mapa descargado o **Solo trazado** para evitar solicitudes de cartografía. **Vaciar caché** elimina las imágenes temporales de internet del reloj.
+
+Puedes borrar las actividades, rutas y mapas locales en cada dispositivo. Borrar una copia no borra la otra. Un envío ya en cola puede completarse después de eliminar la copia de origen.
 
 ## Compras y suscripciones
 

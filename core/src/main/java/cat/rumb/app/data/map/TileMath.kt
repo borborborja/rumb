@@ -2,7 +2,9 @@ package cat.rumb.app.data.map
 
 import kotlin.math.PI
 import kotlin.math.asinh
+import kotlin.math.atan
 import kotlin.math.floor
+import kotlin.math.sinh
 import kotlin.math.tan
 
 /** Geographic bounding box (WGS84 degrees). */
@@ -20,17 +22,26 @@ data class TileRange(val xMin: Int, val xMax: Int, val yMin: Int, val yMax: Int)
  */
 object TileMath {
 
+    // Fractional coordinates in a normalized Web Mercator world. Preserve sub-tile precision
+    // until the very last conversion to screen pixels, especially above zoom 16.
+    fun worldX(lon: Double) = (lon + 180.0) / 360.0
+    fun worldY(lat: Double): Double {
+        val radians = Math.toRadians(lat.coerceIn(-85.05112878, 85.05112878))
+        return ((1.0 - asinh(tan(radians)) / PI) / 2.0).coerceIn(0.0, 1.0)
+    }
+
+    fun longitude(x: Double) = (x - floor(x)) * 360.0 - 180.0
+    fun latitude(y: Double) = Math.toDegrees(atan(sinh(PI * (1.0 - 2.0 * y.coerceIn(0.0, 1.0)))))
+
     fun lonToTileX(lon: Double, z: Int): Int {
         val n = 1 shl z
-        val x = floor((lon + 180.0) / 360.0 * n).toInt()
+        val x = floor(worldX(lon) * n).toInt()
         return x.coerceIn(0, n - 1)
     }
 
     fun latToTileY(lat: Double, z: Int): Int {
         val n = 1 shl z
-        val latRad = Math.toRadians(lat.coerceIn(-85.05112878, 85.05112878))
-        // y = (1 - asinh(tan(lat))/PI) / 2 * n
-        val y = floor((1.0 - asinh(tan(latRad)) / PI) / 2.0 * n).toInt()
+        val y = floor(worldY(lat) * n).toInt()
         return y.coerceIn(0, n - 1)
     }
 

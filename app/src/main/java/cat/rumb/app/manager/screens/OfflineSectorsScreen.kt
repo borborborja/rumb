@@ -108,6 +108,7 @@ fun OfflineSectorsScreen(mapPath: String, onBack: () -> Unit, onDownloadArea: ()
                 }
                 sectors.forEachIndexed { i, sector ->
                     SectorRow(
+                        map = map,
                         sector = sector,
                         index = i,
                         selected = selected == i,
@@ -152,6 +153,7 @@ fun OfflineSectorsScreen(mapPath: String, onBack: () -> Unit, onDownloadArea: ()
 
 @Composable
 private fun SectorRow(
+    map: cat.rumb.app.data.map.OfflineMap?,
     sector: OfflineSector,
     index: Int,
     selected: Boolean,
@@ -179,12 +181,15 @@ private fun SectorRow(
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
-            IconButton(onClick = onRedownload) {
+            if (map == null || map.sourceId == null || MapSource.byId(map.sourceId).offlineAllowed) IconButton(onClick = onRedownload) {
                 Icon(Icons.Filled.Refresh, contentDescription = stringResource(R.string.maps_redownload))
             }
             IconButton(onClick = onDelete) {
                 Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.maps_delete), tint = MaterialTheme.colorScheme.error)
             }
+        }
+        if (selected && map != null) {
+            cat.rumb.app.wear.WearOfflineButton(map, sector, stringResource(R.string.maps_sector_n, index + 1))
         }
     }
 }

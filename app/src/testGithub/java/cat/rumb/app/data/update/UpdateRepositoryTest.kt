@@ -7,7 +7,7 @@ class UpdateRepositoryTest {
     @Test
     fun onlyOffersTheHandsetBuildWhenAReleaseAlsoContainsWear() {
         val phone = GitHubAsset("Rumb-v2.apk", "phone")
-        val watch = GitHubAsset("Rumb-Wear-v2.apk", "watch")
+        val watch = GitHubAsset("WearOS-Rumb-v2.apk", "watch")
         assertThat(UpdateRepository.phoneApk(listOf(watch, phone))).isEqualTo(phone)
         assertThat(UpdateRepository.phoneApk(listOf(watch, GitHubAsset("Notes.txt", "notes")))).isNull()
     }

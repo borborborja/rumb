@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wmap_send">Karte an die Uhr senden</string>
+    <string name="wmap_route">Route und Karte an die Uhr senden</string>
+    <string name="wmap_corridor">Nur heruntergeladene Kartenbereiche entlang der Route werden gesendet. Es kann Lücken geben.</string>
+    <string name="wmap_import">Verwende Raster-MBTiles, die du kopieren darfst.</string>
+    <string name="wmap_empty">Keine passende Karte vorhanden. Lade zuerst das Gebiet herunter.</string>
+    <string name="wmap_size">%1$.2f MiB</string>
+    <string name="wmap_limit">Bis zu %1$d MiB oder %2$s Kacheln. Wähle für mehr Details ein kleineres Gebiet.</string>
+    <string name="wmap_packing">Karte wird vorbereitet…</string>
+    <string name="wmap_queued">Warte auf Bestätigung der Uhr</string>
+    <string name="wmap_installed">Die Uhr hat die letzte Kartenübertragung bestätigt</string>
+    <string name="wmap_space">Speichern fehlgeschlagen. Schaffe Platz auf der Uhr oder sende ein kleineres Gebiet.</string>
+    <string name="wmap_failed">Senden fehlgeschlagen. Prüfe Karte und Google Play-Dienste.</string>
+    <string name="routes_send_wear">An die Uhr senden</string>
+    <string name="routes_wear_queued">Route für Wear OS vorgemerkt</string>
+    <string name="routes_wear_error">Route konnte nicht vorgemerkt werden. Prüfe die Google Play-Dienste.</string>
+</resources>

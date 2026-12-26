@@ -42,6 +42,7 @@ class RegionDownloadWorker(context: Context, params: WorkerParameters) : Corouti
         if (!bbox.isValid) return Result.failure()
 
         val source = MapSource.byId(sourceId)
+        if (source.id != sourceId || !source.offlineAllowed) return Result.failure()
         val store = OfflineMapStore.get(applicationContext)
         // One archive per map type, keyed by sourceId so every area of the type accumulates into it
         // (reuse an existing record's file if present, e.g. legacy downloads named by display name).

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wmap_send">Lähetä kartta kelloon</string>
+    <string name="wmap_route">Lähetä reitti ja kartta kelloon</string>
+    <string name="wmap_corridor">Vain reitin varrelta ladatut kartat sisältyvät. Joitakin osuuksia voi puuttua.</string>
+    <string name="wmap_import">Käytä MBTiles-rasterikarttoja, joita saat kopioida.</string>
+    <string name="wmap_empty">Ei sopivaa karttaa. Lataa alue ensin.</string>
+    <string name="wmap_size">%1$.2f MiB</string>
+    <string name="wmap_limit">Enintään %1$d MiB tai %2$s karttapalaa. Saat lisää yksityiskohtia valitsemalla pienemmän alueen.</string>
+    <string name="wmap_packing">Valmistellaan karttaa…</string>
+    <string name="wmap_queued">Odotetaan kellon vahvistusta</string>
+    <string name="wmap_installed">Kello vahvisti edellisen kartan siirron</string>
+    <string name="wmap_space">Karttaa ei voitu tallentaa. Vapauta tilaa kellosta tai lähetä pienempi alue.</string>
+    <string name="wmap_failed">Lähetys epäonnistui. Tarkista kartta ja Google Play ‑palvelut.</string>
+    <string name="routes_send_wear">Lähetä kelloon</string>
+    <string name="routes_wear_queued">Reitti jonossa Wear OS:ään</string>
+    <string name="routes_wear_error">Reittiä ei voitu lisätä jonoon. Tarkista Google Play ‑palvelut.</string>
+</resources>

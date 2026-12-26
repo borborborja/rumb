@@ -1,6 +1,10 @@
 package cat.rumb.wear.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -84,6 +88,17 @@ fun Library(model: WatchModel, items: List<Outing>) {
 private fun Detail(model: WatchModel, entry: Outing) {
     val route = entry.stage == Stage.ROUTE
     val trace by produceState<List<Breadcrumb>>(emptyList(), entry.id) { value = model.preview(entry) }
+    var viewer by rememberSaveable(entry.id) { mutableStateOf(false) }
+    if (viewer && trace.isNotEmpty()) {
+        val track = remember(trace) {
+            if (route) MapTrack(
+                route = trace.map { it.position },
+                breaks = trace.indices.filter { trace[it].newSegment }.toSet(),
+            ) else MapTrack(trail = trace)
+        }
+        MapViewer(model, preview = track) { viewer = false }
+        return
+    }
     val data = remember(entry) { Readings(entry) }
     val laps = remember(entry.marks) { entry.lapMarks() }
     val usesPace = remember(entry.id) { Profile.decode(entry.sport, entry.profile).usesPace }
@@ -118,7 +133,8 @@ private fun Detail(model: WatchModel, entry: Outing) {
             }
         }
         if (trace.isNotEmpty()) item {
-            TrailPlot(trace, Modifier.fillMaxWidth(0.9f).height(90.dp))
+            TrailPlot(trace, Modifier.fillMaxWidth(0.9f).height(90.dp)
+                .clickable(onClickLabel = stringResource(R.string.map_open)) { viewer = true })
         }
         item {
             Action(

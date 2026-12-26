@@ -19,6 +19,7 @@ import androidx.compose.ui.res.stringResource
 import cat.rumb.app.R
 import cat.rumb.app.RumbApplication
 import cat.rumb.app.data.gpx.GpxPoint
+import cat.rumb.app.data.map.OfflineMapStore
 import cat.rumb.app.data.premium.PremiumFeature
 import cat.rumb.app.data.premium.PremiumFeaturePolicy
 import cat.rumb.app.data.tracks.ActivityTypes
@@ -64,6 +65,10 @@ fun WearRouteButton(route: FollowTrackEntity, points: List<GpxPoint>, onUpgrade:
     ) {
         Icon(Icons.Filled.Watch, contentDescription = null)
         Text("  " + stringResource(R.string.routes_send_wear))
+    }
+    val maps = remember(route.id) { OfflineMapStore.get(context).list().filter { it.canSend() } }
+    if (maps.isNotEmpty()) {
+        WearMapButton(maps, route = route, points = points, onUpgrade = onUpgrade)
     }
 }
 

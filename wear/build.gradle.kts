@@ -41,7 +41,7 @@ android {
 
     // Spoken cues can use a language different from the watch locale while offline.
     bundle.language.enableSplit = false
-    buildFeatures { compose = true }
+    buildFeatures { compose = true; buildConfig = true }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -70,6 +70,7 @@ dependencies {
     implementation(libs.room.ktx)
     ksp(libs.room.compiler)
     implementation(libs.work.runtime.ktx)
+    implementation(libs.okhttp)
     implementation(libs.serialization.json)
     testImplementation(libs.junit.jupiter)
     testImplementation(libs.assertj)

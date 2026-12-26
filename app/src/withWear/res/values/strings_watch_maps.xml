@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wmap_send">Send map to watch</string>
+    <string name="wmap_route">Send route and map to watch</string>
+    <string name="wmap_corridor">Only downloaded tiles near the route are included. Some sections may have no coverage.</string>
+    <string name="wmap_import">Use raster MBTiles that you are allowed to copy.</string>
+    <string name="wmap_empty">No compatible map here. Download this area first.</string>
+    <string name="wmap_size">%1$.2f MiB</string>
+    <string name="wmap_limit">Up to %1$d MiB or %2$s tiles. Select a smaller area for more detail.</string>
+    <string name="wmap_packing">Preparing map…</string>
+    <string name="wmap_queued">Waiting for the watch to confirm receipt</string>
+    <string name="wmap_installed">Watch confirmed the last map transfer</string>
+    <string name="wmap_space">Could not save the map. Free space on the watch or send a smaller area.</string>
+    <string name="wmap_failed">Could not send. Check the map and Google Play services.</string>
+    <string name="routes_send_wear">Send to watch</string>
+    <string name="routes_wear_queued">Route queued for Wear OS</string>
+    <string name="routes_wear_error">Could not queue the route. Check Google Play services.</string>
+</resources>

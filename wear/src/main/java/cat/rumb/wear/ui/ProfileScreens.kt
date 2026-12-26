@@ -15,6 +15,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Dashboard
 import androidx.compose.material.icons.filled.Flag
 import androidx.compose.material.icons.filled.GraphicEq
+import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.material.icons.filled.SettingsInputAntenna
 import androidx.compose.material.icons.filled.Straighten
@@ -53,6 +54,9 @@ fun ProfileScreen(model: WatchModel) {
         Page.SETTINGS -> WatchList(sport, model::back) {
             item {
                 Action(stringResource(R.string.screens), Icons.Default.Dashboard) { model.move(Page.SCREENS) }
+            }
+            item {
+                Action(stringResource(R.string.maps), Icons.Default.Map) { model.move(Page.MAPS) }
             }
             item {
                 Action(stringResource(R.string.alerts), Icons.Default.GraphicEq) { model.move(Page.ALERTS) }

@@ -17,6 +17,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import cat.rumb.wear.map.Layer
+import cat.rumb.wear.map.WorldPoint
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.DeleteOutline
@@ -79,12 +83,13 @@ import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 
 @Composable
-fun WorkoutScreen(live: LiveWorkout) {
+fun WorkoutScreen(live: LiveWorkout, model: WatchModel) {
     val context = LocalContext.current
     val data = live.readings
     val entry = data.outing
     val pages = live.profile.pages
     val pager = rememberPagerState { pages.size + 1 }
+    var expanded by rememberSaveable(entry.id) { mutableStateOf(false) }
     if (entry.stage == Stage.PAUSED) {
         PausedScreen(
             entry, automatic = data.automaticPause,
@@ -92,6 +97,10 @@ fun WorkoutScreen(live: LiveWorkout) {
             save = { Recorder.send(context, Command.SAVE) },
             discard = { Recorder.send(context, Command.DISCARD) },
         )
+        return
+    }
+    if (expanded) {
+        MapViewer(model, live = data) { expanded = false }
         return
     }
     BoxWithConstraints(Modifier.fillMaxSize().background(Color.Black)) {
@@ -109,8 +118,9 @@ fun WorkoutScreen(live: LiveWorkout) {
             state = pager, modifier = Modifier.fillMaxSize().padding(top = face * 0.18f, bottom = 65.dp),
             rotaryScrollableBehavior = RotaryScrollableDefaults.snapBehavior(pager),
         ) { index ->
-            if (index == pages.size) NavigationPage(data)
-            else Fields(pages[index], data)
+            if (index == pages.size) {
+                NavigationPage(data, model, pager.currentPage == index) { expanded = true }
+            } else Fields(pages[index], data)
         }
         Row(
             Modifier.align(Alignment.BottomCenter).padding(bottom = 57.dp),
@@ -266,15 +276,18 @@ private fun Field(metric: Metric, data: Readings, color: Color, wide: Boolean) {
     }
 }
 
-private fun turnIcon(uTurn: Boolean, left: Boolean) = when {
+internal fun turnIcon(uTurn: Boolean, left: Boolean) = when {
     uTurn -> Icons.Default.UTurnLeft
     left -> Icons.Default.TurnLeft
     else -> Icons.Default.TurnRight
 }
 
 @Composable
-private fun NavigationPage(data: Readings) {
-    var local by rememberSaveable { mutableStateOf(false) }
+private fun NavigationPage(data: Readings, model: WatchModel, visible: Boolean, expand: () -> Unit) {
+    val packs by model.maps.packs.collectAsStateWithLifecycle()
+    val track = data.track()
+    val anchor = track.anchor
+    val profile = model.profile
     val status = data.follow?.takeIf { data.gpsReady }
     val turn = status?.nextTurn
     Column(
@@ -282,14 +295,18 @@ private fun NavigationPage(data: Readings) {
         verticalArrangement = Arrangement.Center,
     ) {
         Box(
-            Modifier.fillMaxWidth().weight(1f).clip(CircleShape)
-                .clickable(onClickLabel = stringResource(R.string.zoom)) { local = !local },
+            Modifier.fillMaxWidth().weight(1f).clip(RoundedCornerShape(18.dp))
+                .clickable(onClickLabel = stringResource(R.string.map_open), onClick = expand),
             contentAlignment = Alignment.Center,
         ) {
-            if (data.route.isEmpty() && data.trail.size < 2) {
+            if (anchor == null) {
                 Note(stringResource(if (data.gpsReady) R.string.need_points else R.string.wait_for_gps), Sun)
+            } else if (visible && profile.mapLayer != Layer.TRAIL) {
+                RasterMap(
+                    WorldPoint(anchor), profile.mapZoom, profile.mapLayer, packs, track, Modifier.fillMaxSize(), compact = true,
+                )
             } else {
-                TrailPlot(data.trail, Modifier.fillMaxSize(), data.route, data.bearing, local, data.routeBreaks)
+                TrailPlot(data.trail, Modifier.fillMaxSize(), data.route, data.bearing, false, data.routeBreaks)
             }
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {

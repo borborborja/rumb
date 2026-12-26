@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wmap_send">Envoyer la carte à la montre</string>
+    <string name="wmap_route">Envoyer le parcours et la carte à la montre</string>
+    <string name="wmap_corridor">Seules les zones téléchargées près du parcours sont incluses. Certains tronçons peuvent manquer.</string>
+    <string name="wmap_import">Utilisez des MBTiles raster que vous pouvez copier.</string>
+    <string name="wmap_empty">Aucune carte compatible ici. Téléchargez d’abord la zone.</string>
+    <string name="wmap_size">%1$.2f MiB</string>
+    <string name="wmap_limit">Limite de %1$d Mio ou %2$s tuiles. Réduisez la zone pour plus de détails.</string>
+    <string name="wmap_packing">Préparation de la carte…</string>
+    <string name="wmap_queued">En attente de confirmation de la montre</string>
+    <string name="wmap_installed">La montre a confirmé le dernier transfert de carte</string>
+    <string name="wmap_space">Carte non enregistrée. Libérez de l’espace sur la montre ou envoyez une zone plus petite.</string>
+    <string name="wmap_failed">Échec de l’envoi. Vérifiez la carte et les services Google Play.</string>
+    <string name="routes_send_wear">Envoyer à la montre</string>
+    <string name="routes_wear_queued">Itinéraire en attente pour Wear OS</string>
+    <string name="routes_wear_error">Impossible de mettre l’itinéraire en attente. Vérifiez les services Google Play.</string>
+</resources>

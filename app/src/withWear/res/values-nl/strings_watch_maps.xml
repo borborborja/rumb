@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wmap_send">Kaart naar horloge sturen</string>
+    <string name="wmap_route">Route en kaart naar horloge sturen</string>
+    <string name="wmap_corridor">Alleen gedownloade delen langs de route worden meegestuurd. Er kunnen stukken ontbreken.</string>
+    <string name="wmap_import">Gebruik raster-MBTiles die je mag kopiëren.</string>
+    <string name="wmap_empty">Geen geschikte kaart. Download eerst dit gebied.</string>
+    <string name="wmap_size">%1$.2f MiB</string>
+    <string name="wmap_limit">Maximaal %1$d MiB of %2$s tegels. Kies een kleiner gebied voor meer detail.</string>
+    <string name="wmap_packing">Kaart voorbereiden…</string>
+    <string name="wmap_queued">Wacht op bevestiging van het horloge</string>
+    <string name="wmap_installed">Horloge heeft de laatste kaartoverdracht bevestigd</string>
+    <string name="wmap_space">Opslaan mislukt. Maak ruimte vrij op het horloge of stuur een kleiner gebied.</string>
+    <string name="wmap_failed">Verzenden mislukt. Controleer de kaart en Google Play-services.</string>
+    <string name="routes_send_wear">Naar horloge sturen</string>
+    <string name="routes_wear_queued">Route in wachtrij voor Wear OS</string>
+    <string name="routes_wear_error">Route niet in wachtrij geplaatst. Controleer Google Play-services.</string>
+</resources>

@@ -30,6 +30,7 @@ enum class MapSource(
         url = "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
         attribution = "© OpenStreetMap contributors",
         maxZoom = 19,
+        offlineAllowed = false, // https://operations.osmfoundation.org/policies/tiles/
     ),
     ICGC_TOPO(
         id = "icgc_topografic",
@@ -88,6 +89,7 @@ enum class MapSource(
         url = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
         attribution = "© Esri, Maxar, Earthstar Geographics",
         maxZoom = 19,
+        offlineAllowed = false, // The public imagery endpoint is not an export service.
     ),
     /** OpenTopoMap — global topographic. Online only (server discourages bulk download). */
     OPENTOPOMAP(
@@ -139,6 +141,15 @@ enum class MapSource(
      * in Map layers.
      */
     val isSelectable: Boolean get() = apiKeyProvider == null || TileApiKeys.get(apiKeyProvider) != null
+
+    fun tileUrl(z: Int, x: Int, y: Int): String {
+        val template = TileApiKeys.applyKey(this)
+            .replace("{z}", z.toString())
+            .replace("{x}", x.toString())
+            .replace("{y}", y.toString())
+        val servers = subdomains?.takeIf { it.isNotEmpty() } ?: return template
+        return template.replace("{s}", servers[Math.floorMod(x + y, servers.length)].toString())
+    }
 
     companion object {
         val DEFAULT = ICGC_TOPO

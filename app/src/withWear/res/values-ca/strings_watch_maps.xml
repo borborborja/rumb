@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wmap_send">Envia el mapa al rellotge</string>
+    <string name="wmap_route">Envia la ruta i el mapa al rellotge</string>
+    <string name="wmap_corridor">Només s’hi inclou el mapa descarregat a prop de la ruta. Hi pot haver trams sense cobertura.</string>
+    <string name="wmap_import">Fes servir MBTiles de ràster que puguis copiar.</string>
+    <string name="wmap_empty">No hi ha cap mapa compatible aquí. Descarrega primer la zona.</string>
+    <string name="wmap_size">%1$.2f MiB</string>
+    <string name="wmap_limit">Fins a %1$d MiB o %2$s tessel·les. Tria una zona més petita per veure’n més detalls.</string>
+    <string name="wmap_packing">S’està preparant el mapa…</string>
+    <string name="wmap_queued">Esperant que el rellotge confirmi la recepció</string>
+    <string name="wmap_installed">El rellotge ha confirmat l’últim enviament del mapa</string>
+    <string name="wmap_space">No s’ha pogut desar el mapa. Allibera espai al rellotge o envia una zona més petita.</string>
+    <string name="wmap_failed">No s’ha pogut enviar. Comprova el mapa i els serveis de Google Play.</string>
+    <string name="routes_send_wear">Envia al rellotge</string>
+    <string name="routes_wear_queued">Ruta a la cua per a Wear OS</string>
+    <string name="routes_wear_error">No s’ha pogut posar la ruta a la cua. Comprova els serveis de Google Play.</string>
+</resources>

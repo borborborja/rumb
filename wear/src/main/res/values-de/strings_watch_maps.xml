@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="maps">Karten</string>
+    <string name="map_open">Karte</string>
+    <string name="map_layers">Kartenebenen</string>
+    <string name="map_online">Online</string>
+    <string name="map_offline">Offline</string>
+    <string name="map_center">Zentrieren</string>
+    <string name="map_plus">Vergrößern</string>
+    <string name="map_minus">Verkleinern</string>
+    <string name="map_clear">Cache leeren</string>
+    <string name="map_cleared">Cache geleert</string>
+    <string name="map_zoom">Zoom %1$d – %2$d</string>
+    <string name="map_auto">Automatisch</string>
+    <string name="map_auto_hint">Gespeicherte Karten, dann OpenStreetMap</string>
+    <string name="map_saved">Nur gespeicherte Karten</string>
+    <string name="map_trace">Nur Strecke</string>
+    <string name="map_fit">Ganze Route anzeigen</string>
+    <string name="map_no_tiles">Keine Karte hier</string>
+    <string name="map_instructions">Öffne in Rumb auf dem Handy die Offline-Karten unter Kartenebenen und sende eine Karte an die Uhr.</string>
+    <string name="map_storage">%1$.1f / %2$d MiB</string>
+    <string name="map_bytes">%1$.2f MiB</string>
+    <string name="map_level">Z%1$d</string>
+    <string name="map_credits">Kartennachweise</string>
+    <string name="map_problem">Speicher konnte nicht aktualisiert werden</string>
+</resources>

@@ -33,6 +33,8 @@ data class Profile(
     val haptics: Boolean = true,
     val deviationMeters: Int = 40,
     val autoSend: Boolean = false,
+    val mapLayer: String = "auto",
+    val mapZoom: Int = 15,
 ) {
     val usesPace get() = sport in listOf(ActivityTypes.RUN, ActivityTypes.TRAIL_RUN, ActivityTypes.WALK, ActivityTypes.HIKE)
 
@@ -90,7 +92,8 @@ data class Profile(
                 it.sport == sport && sport in ActivityTypes.PREDEFINED && it.pages.size in 1..3 &&
                     it.pages.all { page -> page.size in 1..4 && page.distinct().size == page.size } &&
                     it.lapMeters in lapOptions && it.everyMeters in distanceOptions &&
-                    it.everyMinutes in timeOptions && it.deviationMeters in deviationOptions
+                    it.everyMinutes in timeOptions && it.deviationMeters in deviationOptions &&
+                    it.mapZoom in 1..22
             } ?: defaults(sport)
         }
     }

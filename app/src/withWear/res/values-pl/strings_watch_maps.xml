@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wmap_send">Wyślij mapę na zegarek</string>
+    <string name="wmap_route">Wyślij trasę i mapę na zegarek</string>
+    <string name="wmap_corridor">Zostaną wysłane tylko pobrane fragmenty mapy wzdłuż trasy. Możliwe są luki.</string>
+    <string name="wmap_import">Użyj rastrowych MBTiles, które wolno kopiować.</string>
+    <string name="wmap_empty">Brak zgodnej mapy. Najpierw pobierz ten obszar.</string>
+    <string name="wmap_size">%1$.2f MiB</string>
+    <string name="wmap_limit">Do %1$d MiB lub %2$s kafelków. Wybierz mniejszy obszar, aby uzyskać więcej szczegółów.</string>
+    <string name="wmap_packing">Przygotowywanie mapy…</string>
+    <string name="wmap_queued">Oczekiwanie na potwierdzenie z zegarka</string>
+    <string name="wmap_installed">Zegarek potwierdził ostatni transfer mapy</string>
+    <string name="wmap_space">Nie zapisano mapy. Zwolnij miejsce na zegarku lub wyślij mniejszy obszar.</string>
+    <string name="wmap_failed">Wysyłanie nieudane. Sprawdź mapę i Usługi Google Play.</string>
+    <string name="routes_send_wear">Wyślij na zegarek</string>
+    <string name="routes_wear_queued">Trasa w kolejce do Wear OS</string>
+    <string name="routes_wear_error">Nie można dodać trasy do kolejki. Sprawdź Usługi Google Play.</string>
+</resources>

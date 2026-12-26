@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="maps">Карты</string>
+    <string name="map_open">Карта</string>
+    <string name="map_layers">Слои карты</string>
+    <string name="map_online">Онлайн</string>
+    <string name="map_offline">Офлайн</string>
+    <string name="map_center">Центр</string>
+    <string name="map_plus">Приблизить</string>
+    <string name="map_minus">Отдалить</string>
+    <string name="map_clear">Очистить кэш</string>
+    <string name="map_cleared">Кэш очищен</string>
+    <string name="map_zoom">Масштаб %1$d – %2$d</string>
+    <string name="map_auto">Автоматически</string>
+    <string name="map_auto_hint">Сохранённые карты, затем OpenStreetMap</string>
+    <string name="map_saved">Только сохранённые карты</string>
+    <string name="map_trace">Только трек</string>
+    <string name="map_fit">Весь маршрут</string>
+    <string name="map_no_tiles">Здесь нет карты</string>
+    <string name="map_instructions">Откройте в Rumb на телефоне слои офлайн-карт и отправьте карту на часы.</string>
+    <string name="map_storage">%1$.1f / %2$d MiB</string>
+    <string name="map_bytes">%1$.2f MiB</string>
+    <string name="map_level">Z%1$d</string>
+    <string name="map_credits">Источники карт</string>
+    <string name="map_problem">Не удалось обновить хранилище</string>
+</resources>

@@ -10,9 +10,6 @@
     <string name="routes_distance_km_format">%1$.2f км</string>
     <string name="routes_ascent_m_format">%1$d м</string>
     <string name="routes_source_collection">Джерело: %1$s · Колекція: %2$s</string>
-    <string name="routes_send_wear">Надіслати на годинник</string>
-    <string name="routes_wear_queued">Маршрут у черзі для Wear OS</string>
-    <string name="routes_wear_error">Не вдалося додати маршрут до черги. Перевірте сервіси Google Play.</string>
     <string name="routes_follow_this_route">Проходити цей маршрут</string>
     <string name="routes_active_follow_toast">Маршрут активний для проходження</string>
     <string name="routes_rename">Перейменувати</string>

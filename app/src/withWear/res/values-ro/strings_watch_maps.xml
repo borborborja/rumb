@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wmap_send">Trimite harta pe ceas</string>
+    <string name="wmap_route">Trimite ruta și harta pe ceas</string>
+    <string name="wmap_corridor">Se includ doar zonele descărcate de lângă rută. Unele porțiuni pot lipsi.</string>
+    <string name="wmap_import">Folosește MBTiles raster pe care ai voie să le copiezi.</string>
+    <string name="wmap_empty">Nu există o hartă compatibilă. Descarcă mai întâi zona.</string>
+    <string name="wmap_size">%1$.2f MiB</string>
+    <string name="wmap_limit">Cel mult %1$d MiB sau %2$s dale. Alege o zonă mai mică pentru mai multe detalii.</string>
+    <string name="wmap_packing">Se pregătește harta…</string>
+    <string name="wmap_queued">Se așteaptă confirmarea ceasului</string>
+    <string name="wmap_installed">Ceasul a confirmat ultimul transfer al hărții</string>
+    <string name="wmap_space">Harta nu a fost salvată. Eliberează spațiu pe ceas sau trimite o zonă mai mică.</string>
+    <string name="wmap_failed">Trimiterea a eșuat. Verifică harta și serviciile Google Play.</string>
+    <string name="routes_send_wear">Trimite pe ceas</string>
+    <string name="routes_wear_queued">Traseu în așteptare pentru Wear OS</string>
+    <string name="routes_wear_error">Nu s-a putut adăuga traseul în coadă. Verifică serviciile Google Play.</string>
+</resources>

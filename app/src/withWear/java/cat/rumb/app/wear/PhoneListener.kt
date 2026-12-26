@@ -18,13 +18,15 @@ import cat.rumb.wearlink.Transfer
 import cat.rumb.wearlink.WearLink
 import java.time.Instant
 
-class PhoneListener : WearLink.Listener(PhoneReceiveWorker::class.java, Channel.WORKOUT)
+class PhoneListener : WearLink.Listener(PhoneReceiveWorker::class.java, Channel.WORKOUT, Channel.MAP_RECEIPT, Channel.MAP_REJECTED)
 
 suspend fun recoverWearTransfers(context: Context) =
-    WearLink.recover(context, PhoneReceiveWorker::class.java, Channel.WORKOUT)
+    WearLink.recover(context, PhoneReceiveWorker::class.java, Channel.WORKOUT, Channel.MAP_RECEIPT, Channel.MAP_REJECTED)
 
 class PhoneReceiveWorker(context: Context, params: WorkerParameters) :
-    WearLink.ReceiveWorker(context, params, Channel.WORKOUT) {
+    WearLink.ReceiveWorker(context, params, Channel.WORKOUT, Channel.MAP_RECEIPT, Channel.MAP_REJECTED) {
+    override suspend fun mapResult(id: String, installed: Boolean) = MapDelivery.result(applicationContext, id, installed)
+
     override suspend fun receive(track: Transfer) {
         importWorkout(RumbApplication.from(applicationContext).database, track)
     }

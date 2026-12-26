@@ -2,6 +2,7 @@ package cat.rumb.wearlink
 
 import android.content.Context
 import android.net.Uri
+import android.os.ParcelFileDescriptor
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequest
@@ -19,6 +20,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
+import java.io.File
+import java.io.InputStream
 
 /** The Data Layer persists items offline. Success here means queued, not imported on the peer. */
 object WearLink {
@@ -28,6 +31,13 @@ object WearLink {
     suspend fun send(context: Context, track: Transfer) = withContext(Dispatchers.IO) {
         val channel = if (track.isRoute) Channel.ROUTE else Channel.WORKOUT
         put(context, channel.path(track.id), Asset.createFromBytes(track.encode()))
+    }
+
+    suspend fun sendMap(context: Context, id: String, file: File) = withContext(Dispatchers.IO) {
+        require(file.length() in 1..MapPack.MAX_BYTES) { "Mida de mapa incorrecta" }
+        ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY).use { descriptor ->
+            put(context, Channel.MAP.path(id), Asset.createFromFd(descriptor))
+        }
     }
 
     private suspend fun put(context: Context, path: String, asset: Asset?) {
@@ -86,6 +96,8 @@ object WearLink {
         /** Return only after a durable, idempotent import. A failed import must never be acknowledged. */
         protected abstract suspend fun receive(track: Transfer)
         protected open suspend fun acknowledge(id: String) = Unit
+        protected open suspend fun receiveMap(id: String, input: InputStream): Boolean = false
+        protected open suspend fun mapResult(id: String, installed: Boolean) = Unit
 
         final override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
             val uri = inputData.getString(ITEM)?.let(Uri::parse) ?: return@withContext Result.failure()
@@ -94,20 +106,31 @@ object WearLink {
             try {
                 val client = Wearable.getDataClient(applicationContext)
                 val item = client.getDataItem(uri).await() ?: return@withContext Result.success()
-                if (channel == Channel.RECEIPT) {
-                    acknowledge(id)
-                } else {
-                    val asset = DataMapItem.fromDataItem(item).dataMap.getAsset(ASSET)
-                        ?: return@withContext Result.failure()
-                    val fd = client.getFdForAsset(asset).await()
-                    val track = try {
-                        Transfer.decode(requireNotNull(fd.inputStream))
-                    } finally {
-                        fd.release()
+                when (channel) {
+                    Channel.RECEIPT -> acknowledge(id)
+                    Channel.MAP_RECEIPT, Channel.MAP_REJECTED -> mapResult(id, channel == Channel.MAP_RECEIPT)
+                    else -> {
+                        val asset = DataMapItem.fromDataItem(item).dataMap.getAsset(ASSET)
+                            ?: return@withContext Result.failure()
+                        val fd = client.getFdForAsset(asset).await()
+                        try {
+                            val input = requireNotNull(fd.inputStream)
+                            if (channel == Channel.MAP) {
+                                val installed = receiveMap(id, input)
+                                val result = if (installed) Channel.MAP_RECEIPT else Channel.MAP_REJECTED
+                                put(applicationContext, result.path(id), null)
+                            } else {
+                                val track = Transfer.decode(input)
+                                require(track.id == id && track.isRoute == (channel == Channel.ROUTE)) {
+                                    "Transferència incorrecta"
+                                }
+                                receive(track)
+                                if (channel == Channel.WORKOUT) put(applicationContext, Channel.RECEIPT.path(id), null)
+                            }
+                        } finally {
+                            fd.release()
+                        }
                     }
-                    require(track.id == id && track.isRoute == (channel == Channel.ROUTE)) { "Transferència incorrecta" }
-                    receive(track)
-                    if (channel == Channel.WORKOUT) put(applicationContext, Channel.RECEIPT.path(id), null)
                 }
                 // The receiver owns cleanup only once the local transaction and receipt succeeded.
                 client.deleteDataItems(uri).await()

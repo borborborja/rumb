@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wmap_send">Αποστολή χάρτη στο ρολόι</string>
+    <string name="wmap_route">Αποστολή διαδρομής και χάρτη στο ρολόι</string>
+    <string name="wmap_corridor">Περιλαμβάνονται μόνο τα αποθηκευμένα τμήματα κοντά στη διαδρομή. Μπορεί να υπάρχουν κενά.</string>
+    <string name="wmap_import">Χρησιμοποιήστε ψηφιδωτά MBTiles που επιτρέπεται να αντιγράψετε.</string>
+    <string name="wmap_empty">Δεν υπάρχει συμβατός χάρτης. Κατεβάστε πρώτα την περιοχή.</string>
+    <string name="wmap_size">%1$.2f MiB</string>
+    <string name="wmap_limit">Έως %1$d MiB ή %2$s πλακίδια. Επιλέξτε μικρότερη περιοχή για περισσότερη λεπτομέρεια.</string>
+    <string name="wmap_packing">Προετοιμασία χάρτη…</string>
+    <string name="wmap_queued">Αναμονή επιβεβαίωσης από το ρολόι</string>
+    <string name="wmap_installed">Το ρολόι επιβεβαίωσε την τελευταία μεταφορά χάρτη</string>
+    <string name="wmap_space">Αδυναμία αποθήκευσης. Ελευθερώστε χώρο στο ρολόι ή στείλτε μικρότερη περιοχή.</string>
+    <string name="wmap_failed">Αποτυχία αποστολής. Ελέγξτε τον χάρτη και τις υπηρεσίες Google Play.</string>
+    <string name="routes_send_wear">Αποστολή στο ρολόι</string>
+    <string name="routes_wear_queued">Η διαδρομή μπήκε στην ουρά για το Wear OS</string>
+    <string name="routes_wear_error">Αδύνατη η προσθήκη στην ουρά. Ελέγξτε τις υπηρεσίες Google Play.</string>
+</resources>

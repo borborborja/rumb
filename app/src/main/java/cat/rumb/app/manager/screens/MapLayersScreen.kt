@@ -450,6 +450,7 @@ private fun OfflineRow(
             OutlinedButton(onClick = onManage, modifier = Modifier.fillMaxWidth().padding(top = 4.dp)) {
                 Text(stringResource(R.string.maps_manage_sectors))
             }
+            cat.rumb.app.wear.WearOfflineButton(map)
         }
     }
 }

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wmap_send">Skicka karta till klockan</string>
+    <string name="wmap_route">Skicka rutt och karta till klockan</string>
+    <string name="wmap_corridor">Endast hämtade kartor längs rutten ingår. Vissa sträckor kan saknas.</string>
+    <string name="wmap_import">Använd raster-MBTiles som du får kopiera.</string>
+    <string name="wmap_empty">Ingen kompatibel karta. Hämta området först.</string>
+    <string name="wmap_size">%1$.2f MiB</string>
+    <string name="wmap_limit">Upp till %1$d MiB eller %2$s kartrutor. Välj ett mindre område för fler detaljer.</string>
+    <string name="wmap_packing">Förbereder karta…</string>
+    <string name="wmap_queued">Väntar på bekräftelse från klockan</string>
+    <string name="wmap_installed">Klockan har bekräftat den senaste kartöverföringen</string>
+    <string name="wmap_space">Kartan kunde inte sparas. Frigör plats på klockan eller skicka ett mindre område.</string>
+    <string name="wmap_failed">Det gick inte att skicka. Kontrollera kartan och Google Play-tjänsterna.</string>
+    <string name="routes_send_wear">Skicka till klockan</string>
+    <string name="routes_wear_queued">Rutt i kö för Wear OS</string>
+    <string name="routes_wear_error">Det gick inte att köa rutten. Kontrollera Google Play-tjänster.</string>
+</resources>

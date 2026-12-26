@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wmap_send">Send kort til uret</string>
+    <string name="wmap_route">Send rute og kort til uret</string>
+    <string name="wmap_corridor">Kun downloadede kort langs ruten medtages. Nogle strækninger kan mangle.</string>
+    <string name="wmap_import">Brug raster-MBTiles, du må kopiere.</string>
+    <string name="wmap_empty">Intet egnet kort. Download området først.</string>
+    <string name="wmap_size">%1$.2f MiB</string>
+    <string name="wmap_limit">Op til %1$d MiB eller %2$s kortfelter. Vælg et mindre område for flere detaljer.</string>
+    <string name="wmap_packing">Forbereder kort…</string>
+    <string name="wmap_queued">Afventer bekræftelse fra uret</string>
+    <string name="wmap_installed">Uret har bekræftet seneste kortoverførsel</string>
+    <string name="wmap_space">Kortet kunne ikke gemmes. Frigør plads på uret, eller send et mindre område.</string>
+    <string name="wmap_failed">Kunne ikke sende. Tjek kortet og Google Play-tjenester.</string>
+    <string name="routes_send_wear">Send til uret</string>
+    <string name="routes_wear_queued">Rute i kø til Wear OS</string>
+    <string name="routes_wear_error">Kunne ikke sætte ruten i kø. Tjek Google Play-tjenester.</string>
+</resources>
