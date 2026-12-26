@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nav_turn_around">Keer om</string>
+    <plurals name="nav_turn_around_in">
+        <item quantity="one">Keer over %1$d meter om</item>
+        <item quantity="other">Keer over %1$d meter om</item>
+    </plurals>
+</resources>

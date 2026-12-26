@@ -32,7 +32,7 @@ object Tcx {
         // Cumulative distance (m) per point, for each Trackpoint's DistanceMeters.
         val cum = DoubleArray(points.size)
         for (i in 1 until points.size) {
-            cum[i] = cum[i - 1] + MetricsCalculator.distanceMeters(points[i - 1].toGeoPoint(), points[i].toGeoPoint())
+            cum[i] = cum[i - 1] + if (points[i].segmentStart) 0.0 else MetricsCalculator.distanceMeters(points[i - 1].toGeoPoint(), points[i].toGeoPoint())
         }
         val ranges = laps.ifEmpty { listOf(LapRange(0, 0, points.size, cat.rumb.app.data.tracks.LapKind.LAP)) }
 
@@ -70,11 +70,16 @@ object Tcx {
             sw.append("        <Track>\n")
             for (i in s until e) {
                 val p = points[i]
+                if (i > s && p.segmentStart) sw.append("        </Track>\n        <Track>\n")
                 sw.append("          <Trackpoint>\n")
                 p.time?.let { sw.append("            <Time>").append(it.toString()).append("</Time>\n") }
-                sw.append(fmt("            <Position><LatitudeDegrees>%.7f</LatitudeDegrees><LongitudeDegrees>%.7f</LongitudeDegrees></Position>%n", p.latitude, p.longitude))
-                p.elevation?.let { sw.append(fmt("            <AltitudeMeters>%.1f</AltitudeMeters>%n", it)) }
-                sw.append(fmt("            <DistanceMeters>%.1f</DistanceMeters>%n", cum[i]))
+                sw.append("            <Position><LatitudeDegrees>").decimal(p.latitude, 7)
+                    .append("</LatitudeDegrees><LongitudeDegrees>").decimal(p.longitude, 7)
+                    .append("</LongitudeDegrees></Position>\n")
+                p.elevation?.takeIf { it.isFinite() }?.let {
+                    sw.append("            <AltitudeMeters>").decimal(it, 1).append("</AltitudeMeters>\n")
+                }
+                sw.append("            <DistanceMeters>").decimal(cum[i], 1).append("</DistanceMeters>\n")
                 p.heartRate?.let { sw.append("            <HeartRateBpm><Value>").append(it.toInt()).append("</Value></HeartRateBpm>\n") }
                 p.cadence?.let { sw.append("            <Cadence>").append(it.toInt().coerceIn(0, 254)).append("</Cadence>\n") }
                 p.power?.let {

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nav_turn_around">Fai inversione</string>
+    <plurals name="nav_turn_around_in">
+        <item quantity="one">Tra %1$d metro, fai inversione</item>
+        <item quantity="other">Tra %1$d metri, fai inversione</item>
+    </plurals>
+</resources>

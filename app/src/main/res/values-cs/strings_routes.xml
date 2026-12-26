@@ -10,6 +10,9 @@
     <string name="routes_distance_km_format">%1$.2f km</string>
     <string name="routes_ascent_m_format">%1$d m</string>
     <string name="routes_source_collection">Zdroj: %1$s · Sbírka: %2$s</string>
+    <string name="routes_send_wear">Odeslat do hodinek</string>
+    <string name="routes_wear_queued">Trasa ve frontě pro Wear OS</string>
+    <string name="routes_wear_error">Trasu nelze přidat do fronty. Zkontrolujte služby Google Play.</string>
     <string name="routes_follow_this_route">Sledovat tuto trasu</string>
     <string name="routes_active_follow_toast">Trasa aktivní ke sledování</string>
     <string name="routes_rename">Přejmenovat</string>

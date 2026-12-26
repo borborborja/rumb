@@ -1,5 +1,6 @@
 package cat.rumb.app.viewer
 
+import cat.rumb.app.data.gpx.lineRanges
 import cat.rumb.app.data.map.MapSource
 import cat.rumb.app.data.map.MapStyleFactory
 import cat.rumb.app.data.map.TrackColorMode
@@ -39,6 +40,7 @@ class MapLibreController(private val map: MapLibreMap) {
     private var followLayer: LineLayer? = null
     private var followDoneLayer: LineLayer? = null
     private var followPoints: List<GeoPoint> = emptyList()
+    private var followBreaks: Set<Int> = emptySet()
     private var followColorHex: String = FOLLOW_COLOR
     private var followWidth: Float = 6f
     private var followArrows: Boolean = true
@@ -595,8 +597,9 @@ class MapLibreController(private val map: MapLibreMap) {
     }
 
     /** Draws the preloaded route to follow. Pass an empty list to clear it. */
-    fun setFollowRoute(points: List<GeoPoint>) {
+    fun setFollowRoute(points: List<GeoPoint>, segmentStarts: Set<Int> = emptySet()) {
         followPoints = points
+        followBreaks = segmentStarts
         // Draw once the style is ready so the source update isn't dropped on a not-yet-loaded style.
         map.getStyle {
             drawFollow(points.size)
@@ -661,17 +664,16 @@ class MapLibreController(private val map: MapLibreMap) {
             drawFollowArrows()
             return
         }
-        fun line(sub: List<GeoPoint>) = if (sub.size >= 2) {
-            listOf(Feature.fromGeometry(LineString.fromLngLats(sub.map { Point.fromLngLat(it.longitude, it.latitude) })))
-        } else {
-            emptyList()
+        fun line(from: Int, until: Int) = lineRanges(from, until) { it in followBreaks }.map { range ->
+            val segment = range.map { Point.fromLngLat(points[it].longitude, points[it].latitude) }
+            Feature.fromGeometry(LineString.fromLngLats(segment))
         }
         if (followProgress && splitIndex in 1 until points.size) {
-            doneSrc?.setGeoJson(FeatureCollection.fromFeatures(line(points.subList(0, splitIndex + 1))))
-            followSrc?.setGeoJson(FeatureCollection.fromFeatures(line(points.subList(splitIndex, points.size))))
+            doneSrc?.setGeoJson(FeatureCollection.fromFeatures(line(0, splitIndex + 1)))
+            followSrc?.setGeoJson(FeatureCollection.fromFeatures(line(splitIndex, points.size)))
         } else {
             doneSrc?.setGeoJson(FeatureCollection.fromFeatures(emptyList<Feature>()))
-            followSrc?.setGeoJson(FeatureCollection.fromFeatures(line(points)))
+            followSrc?.setGeoJson(FeatureCollection.fromFeatures(line(0, points.size)))
         }
         drawFollowArrows()
     }
@@ -688,7 +690,9 @@ class MapLibreController(private val map: MapLibreMap) {
             src?.setGeoJson(FeatureCollection.fromFeatures(emptyList<Feature>()))
             return
         }
-        val legs = (1 until pts.size).map { cat.rumb.app.viewer.hud.MetricsCalculator.distanceMeters(pts[it - 1], pts[it]) }
+        val legs = (1 until pts.size).map {
+            if (it in followBreaks) 0.0 else cat.rumb.app.viewer.hud.MetricsCalculator.distanceMeters(pts[it - 1], pts[it])
+        }
         val totalM = legs.sum()
         if (totalM <= 0.0) {
             src?.setGeoJson(FeatureCollection.fromFeatures(emptyList<Feature>()))

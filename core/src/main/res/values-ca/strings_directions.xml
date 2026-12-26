@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nav_turn_around">Fes mitja volta</string>
+    <plurals name="nav_turn_around_in">
+        <item quantity="one">D’aquí a %1$d metre, fes mitja volta</item>
+        <item quantity="other">D’aquí a %1$d metres, fes mitja volta</item>
+    </plurals>
+</resources>

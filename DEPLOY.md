@@ -16,21 +16,26 @@ commit — `AGENTS.md` y cualquier agente remiten aquí.
 
 1. **Verificar** (el workflow de APK no ejecuta tests):
    ```bash
-   ./gradlew :app:testGithubDebugUnitTest
+   ./gradlew :app:testGithubDebugUnitTest :app:testPlayDebugUnitTest :app:testFdroidDebugUnitTest
+   ./gradlew :core:testDebugUnitTest :wearlink:testDebugUnitTest :wear:testDebugUnitTest :wear:lintDebug
    python3 scripts/check_i18n.py        # si se tocaron strings
    ```
 2. **Bump de versión** en `app/build.gradle.kts` — las DOS líneas, en el mismo commit que
    cierra el trabajo o en uno propio:
    - `versionCode`: +1 siempre (entero monótono; Android lo exige para actualizar).
    - `versionName`: `X.Y.Z` — mismo número que llevará el tag, sin la `v`.
+   - Actualiza también `wear/build.gradle.kts` con el mismo `versionName` y un
+     `versionCode` de 1.000.000 más el código del móvil. La comprobación de Play verifica ambos.
 3. **Commit y push** a `main` (estilo `Módulo: descripción`).
 4. **Tag y push del tag** — esto es lo que dispara la publicación:
    ```bash
    git tag -a vX.Y.Z -m "Rumb X.Y.Z"
    git push origin main vX.Y.Z
    ```
-5. CI (`.github/workflows/release.yml`) hace el resto: compila `assembleGithubRelease` firmada,
-   renombra a `Rumb-vX.Y.Z.apk` y publica el **GitHub Release** con notas autogeneradas.
+5. CI (`.github/workflows/release.yml`) compila `:app:assembleGithubRelease` y
+   `:wear:assembleRelease` con la misma clave. Publica el APK del móvil como
+   `Rumb-vX.Y.Z.apk` y el APK del reloj dentro de `Rumb-Wear-vX.Y.Z.zip`.
+   El ZIP evita que los actualizadores antiguos que eligen el primer APK instalen el del reloj.
    Tarda ~5-6 min. Verifica en <https://github.com/borborborja/rumb/actions> que el run
    del tag acaba en verde y que el release tiene la APK adjunta.
 
@@ -123,10 +128,19 @@ usa el run que genera ese push. No hace falta subir `versionCode` si ese código
 se ha usado en Play; mantén el contador común con GitHub y usa un código mayor en cada
 versión nueva, incluidos los bundles posteriores subidos a Play.
 
-CI instala el SDK declarado en `compileSdk`, ejecuta **todos los tests JVM de `play`**
-(`:app:testPlayDebugUnitTest`), construye `:app:bundlePlayRelease`, verifica la firma y entrega
-el artifact `Rumb-play-aab` con `Rumb-X.Y.Z-vcNNN.aab` y `SHA256SUMS`. Los informes de tests
+CI instala el SDK declarado en `compileSdk`, ejecuta las pruebas de `play`, `core`, `wearlink`
+y `wear`, construye `:app:bundlePlayRelease` y `:wear:bundleRelease`, verifica ambas firmas y entrega
+el artifact `Rumb-play-aab` con `Rumb-X.Y.Z-vcNNN.aab`, `Rumb-Wear-X.Y.Z-vc1000NNN.aab`
+y `SHA256SUMS`. Los informes de tests
 se guardan en `Rumb-play-unit-tests`, incluso si el build falla.
+
+Sube el AAB del reloj a la pista de Wear OS de la misma aplicación. Verifica los
+permisos de salud, ubicación y servicios en primer plano y la declaración de tratamiento
+de datos en Play Console. Prueba la sincronización con instalaciones de la misma tienda
+y firma. La [capa de datos de Wear OS](https://developer.android.com/training/wearables/data/overview)
+comprueba el paquete y el certificado de ambas apps. Una instalación con Play App Signing
+puede usar un certificado distinto al del APK de GitHub. Consulta las
+[pruebas de instalación y enlace](docs/wear-os.md) antes de publicar.
 
 ### Firma y continuidad de las instalaciones
 
@@ -183,7 +197,14 @@ análisis, competiciones, peso y sincronización libres, sin compra ni código d
 Comparte `PremiumManager` con GitHub en `src/libre`; la facturación permanece únicamente
 en `src/play`. `src/store` contiene la sección informativa de versión/privacidad y la ruta
 sin servidor LAN. F-Droid no incluye el actualizador de GitHub, su permiso de instalación,
-NanoHTTPD ni el servidor LAN. `usesCleartextTraffic=false` también se aplica a esta edición.
+NanoHTTPD, el servidor LAN ni el enlace de Wear OS. `usesCleartextTraffic=false` también se aplica a esta edición.
+
+La receta del tag histórico `v1.90.4` sigue correspondiendo a ese código. En el siguiente
+bloque de compilación que incluya Wear OS, añade a `rm` las rutas `wear`, `wearlink`,
+`app/src/withWear`, `app/src/androidTestGithub` y `app/src/testGithub/java/cat/rumb/app/wear`.
+En `prebuild` elimina también las declaraciones `play-services-wearable` y
+`coroutines-play-services` de `../gradle/libs.versions.toml`. Mantén `core` en la copia.
+El workflow de F-Droid comprueba esta compilación en un árbol separado sin esos módulos.
 
 1. Ejecuta las tres suites JVM, `python3 scripts/check_i18n.py` y
    `./gradlew :app:assembleFdroidRelease`. El APK local sigue siendo una previsualización:

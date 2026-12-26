@@ -10,6 +10,9 @@
     <string name="routes_distance_km_format">%1$.2f km</string>
     <string name="routes_ascent_m_format">%1$d m</string>
     <string name="routes_source_collection">Källa: %1$s · Samling: %2$s</string>
+    <string name="routes_send_wear">Skicka till klockan</string>
+    <string name="routes_wear_queued">Rutt i kö för Wear OS</string>
+    <string name="routes_wear_error">Det gick inte att köa rutten. Kontrollera Google Play-tjänster.</string>
     <string name="routes_follow_this_route">Följ den här rutten</string>
     <string name="routes_active_follow_toast">Rutt aktiv att följa</string>
     <string name="routes_rename">Byt namn</string>

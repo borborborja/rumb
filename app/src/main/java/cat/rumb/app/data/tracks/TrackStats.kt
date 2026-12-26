@@ -29,6 +29,7 @@ data class TrackSample(
     val speedKmh: Float?,
     val hr: Float?,
     val time: Instant?,
+    val segmentStart: Boolean = false,
 )
 
 /**
@@ -45,6 +46,26 @@ fun nearestSampleAtFraction(samples: List<TrackSample>, fraction: Float): TrackS
 }
 
 object TrackStatsCalculator {
+    /** A recorded clock includes GPS warm-up and excludes pauses. Position timestamps cannot
+     * reproduce that clock, continuous pulse samples, or the barometer's elevation totals. */
+    fun forTraining(points: List<GpxPoint>, row: FollowTrackEntity?): TrackStats {
+        val derived = compute(points)
+        if (row == null || row.source != TrackSource.RECORDED || row.kind != TrackKind.TRAINING) return derived
+        val elapsed = row.durationMs?.takeIf { it > 0 } ?: return derived
+        val recorded = row.recordedMetrics ?: return derived.copy(totalTime = Duration.ofMillis(elapsed))
+        return derived.copy(
+            distanceM = row.distanceMeters,
+            totalTime = Duration.ofMillis(elapsed),
+            movingTime = Duration.ofMillis(recorded.movingMs),
+            avgSpeedKmh = row.distanceMeters * 3600 / elapsed,
+            maxSpeedKmh = recorded.maxSpeedMs * 3.6,
+            ascentM = row.ascentM,
+            descentM = recorded.descentM,
+            avgHr = recorded.averagePulse?.toDouble() ?: derived.avgHr,
+            maxHr = recorded.maxPulse?.toDouble() ?: derived.maxHr,
+        )
+    }
+
 
     private const val MOVING_SPEED_KMH = 1.0
     private const val SMOOTH_WINDOW = 5
@@ -77,6 +98,7 @@ object TrackStatsCalculator {
         var descent = 0.0
         var prevEle: Double? = null
         for (p in points) {
+            if (p.segmentStart) prevEle = null
             val e = p.elevation ?: continue
             prevEle?.let { if (e < it) descent += it - e }
             prevEle = e
@@ -120,6 +142,7 @@ object TrackStatsCalculator {
                     speedKmh = speeds[i]?.toFloat(),
                     hr = points[i].heartRate?.toFloat(),
                     time = points[i].time,
+                    segmentStart = points[i].segmentStart,
                 )
             }
         }
@@ -127,6 +150,7 @@ object TrackStatsCalculator {
         val bucketSize = total / maxSamples
         val out = ArrayList<TrackSample>(maxSamples)
         var start = 0
+        var previousMid = -1
         for (b in 0 until maxSamples) {
             // Clamp the last bucket to the exact total so FP rounding can't drop the final point(s).
             val end = if (b == maxSamples - 1) total else (b + 1) * bucketSize
@@ -144,9 +168,11 @@ object TrackStatsCalculator {
                     speedKmh = slice.mapNotNull { speeds[it] }.takeIf { it.isNotEmpty() }?.average()?.toFloat(),
                     hr = slice.mapNotNull { points[it].heartRate }.takeIf { it.isNotEmpty() }?.average()?.toFloat(),
                     time = points[mid].time,
+                    segmentStart = (previousMid + 1..mid).any { points[it].segmentStart },
                 ),
             )
             start = i
+            previousMid = mid
         }
         return out
     }
@@ -155,7 +181,7 @@ object TrackStatsCalculator {
         val out = ArrayList<Double>(points.size)
         var acc = 0.0
         for (i in points.indices) {
-            if (i > 0) acc += MetricsCalculator.distanceMeters(points[i - 1].toGeoPoint(), points[i].toGeoPoint())
+            if (i > 0 && !points[i].segmentStart) acc += MetricsCalculator.distanceMeters(points[i - 1].toGeoPoint(), points[i].toGeoPoint())
             out.add(acc)
         }
         return out
@@ -169,7 +195,7 @@ object TrackStatsCalculator {
             val t0 = points[i - 1].time
             val t1 = points[i].time
             val dt = if (t0 != null && t1 != null) Duration.between(t0, t1).toMillis() / 1000.0 else 0.0
-            raw.add(if (dt > 0) (distances[i] - distances[i - 1]) / dt * 3.6 else null)
+            raw.add(if (dt > 0 && !points[i].segmentStart) (distances[i] - distances[i - 1]) / dt * 3.6 else null)
         }
         return raw
     }

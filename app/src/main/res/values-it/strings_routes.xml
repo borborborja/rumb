@@ -10,6 +10,9 @@
     <string name="routes_distance_km_format">%1$.2f km</string>
     <string name="routes_ascent_m_format">%1$d m</string>
     <string name="routes_source_collection">Sorgente: %1$s · Raccolta: %2$s</string>
+    <string name="routes_send_wear">Invia all’orologio</string>
+    <string name="routes_wear_queued">Percorso in coda per Wear OS</string>
+    <string name="routes_wear_error">Impossibile mettere in coda il percorso. Verifica Google Play Services.</string>
     <string name="routes_follow_this_route">Segui questo percorso</string>
     <string name="routes_active_follow_toast">Percorso attivo da seguire</string>
     <string name="routes_rename">Rinomina</string>

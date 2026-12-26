@@ -107,9 +107,9 @@ fun TrainingDetailScreen(trackId: Long, onBack: () -> Unit, onCompare: (Long) ->
     LaunchedEffect(trackId, reloadTick) {
         val e = app.trackRepository.get(trackId)
         entity = e
-        val pts = app.trackRepository.loadGpxRoute(trackId)
-        val (s, smp) = withContext(Dispatchers.Default) {
-            TrackStatsCalculator.compute(pts) to TrackStatsCalculator.samples(pts)
+        val (pts, s, smp) = withContext(Dispatchers.Default) {
+            val track = e?.let { cat.rumb.app.data.gpx.Gpx.read(it.gpx.byteInputStream()).points }.orEmpty()
+            Triple(track, TrackStatsCalculator.forTraining(track, e), TrackStatsCalculator.samples(track))
         }
         stats = s
         samples = smp
@@ -124,7 +124,7 @@ fun TrainingDetailScreen(trackId: Long, onBack: () -> Unit, onCompare: (Long) ->
     LaunchedEffect(controller, samples, trackPaint) {
         val c = controller ?: return@LaunchedEffect
         if (samples.size >= 2) {
-            val line = samples.map { cat.rumb.app.data.gpx.GpxPoint(it.lat, it.lon) }
+            val line = samples.map { cat.rumb.app.data.gpx.GpxPoint(it.lat, it.lon, segmentStart = it.segmentStart) }
             val values = when (trackPaint) {
                 "ALTITUDE" -> samples.map { it.elevation?.toDouble() }
                 "HR" -> samples.map { it.hr?.toDouble() }

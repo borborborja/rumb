@@ -10,6 +10,9 @@
     <string name="routes_distance_km_format">%1$.2f km</string>
     <string name="routes_ascent_m_format">%1$d m</string>
     <string name="routes_source_collection">Source : %1$s · Collection : %2$s</string>
+    <string name="routes_send_wear">Envoyer à la montre</string>
+    <string name="routes_wear_queued">Itinéraire en attente pour Wear OS</string>
+    <string name="routes_wear_error">Impossible de mettre l’itinéraire en attente. Vérifiez les services Google Play.</string>
     <string name="routes_follow_this_route">Suivre cet itinéraire</string>
     <string name="routes_active_follow_toast">Itinéraire actif à suivre</string>
     <string name="routes_rename">Renommer</string>

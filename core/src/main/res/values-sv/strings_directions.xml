@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nav_turn_around">Vänd om</string>
+    <plurals name="nav_turn_around_in">
+        <item quantity="one">Vänd om efter %1$d meter</item>
+        <item quantity="other">Vänd om efter %1$d meter</item>
+    </plurals>
+</resources>

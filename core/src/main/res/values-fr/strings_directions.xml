@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nav_turn_around">Faites demi-tour</string>
+    <plurals name="nav_turn_around_in">
+        <item quantity="one">Dans %1$d mètre, faites demi-tour</item>
+        <item quantity="other">Dans %1$d mètres, faites demi-tour</item>
+    </plurals>
+</resources>

@@ -62,6 +62,7 @@ import cat.rumb.app.data.tracks.TrackStatsCalculator
 import cat.rumb.app.data.recording.RecordingService
 import cat.rumb.app.data.premium.PremiumFeature
 import cat.rumb.app.data.premium.PremiumFeaturePolicy
+import cat.rumb.app.viewer.audio.turnAround
 import cat.rumb.app.viewer.follow.FollowRouteEngine
 import cat.rumb.app.viewer.hud.HudControls
 import cat.rumb.app.viewer.hud.HudData
@@ -141,6 +142,7 @@ class MapViewerActivity : ComponentActivity() {
     private val activeSportFlow = MutableStateFlow<String?>(null)
 
     private var followEngine: FollowRouteEngine? = null
+    private var lastFollowProgress: Double? = null
     private var followMode = true
     private var lastSegments: List<Segment> = emptyList()
     private val speedBuffer = ArrayDeque<Float>()
@@ -1389,10 +1391,13 @@ class MapViewerActivity : ComponentActivity() {
     private fun saveNativeRecording(state: RecorderState, name: String, folder: String, activityType: String?) {
         lifecycleScope.launch {
             val kept = state.points().filter { it.latLong != null && !it.isPause }
+            val segmentStarts = state.segments.drop(1).mapNotNull { it.firstOrNull()?.id }.toSet()
             val pts = kept.map {
+                val position = requireNotNull(it.latLong)
                 GpxPoint(
-                    it.latLong!!.latitude, it.latLong.longitude, it.altitude, it.time,
+                    position.latitude, position.longitude, it.altitude, it.time,
                     heartRate = it.heartRate, cadence = it.cadence, power = it.power,
+                    segmentStart = it.id in segmentStarts,
                 )
             }
             if (pts.size >= 2) {
@@ -1522,6 +1527,14 @@ class MapViewerActivity : ComponentActivity() {
         }
     }
 
+    private fun applyFollowRoute(gpx: List<GpxPoint>, ctrl: MapLibreController) {
+        val geo = gpx.map { it.toGeoPoint() }
+        val breaks = gpx.indices.filterTo(mutableSetOf()) { gpx[it].segmentStart }
+        lastFollowProgress = null
+        followEngine = FollowRouteEngine(geo, gpx.map { it.elevation }, breaks)
+        ctrl.setFollowRoute(geo, breaks)
+    }
+
     private fun loadFollowRoute(prefs: ViewerPreferences, ctrl: MapLibreController, frame: Boolean = false) {
         if (!premiumContinuation(PremiumFeature.ROUTE_FOLLOWING)) {
             ctrl.setFollowRoute(emptyList())
@@ -1537,9 +1550,7 @@ class MapViewerActivity : ComponentActivity() {
             val gpx = RumbApplication.from(this@MapViewerActivity).trackRepository.loadGpxRoute(id)
             if (!premiumContinuation(PremiumFeature.ROUTE_FOLLOWING)) return@launch
             if (gpx.isNotEmpty()) {
-                val geo = gpx.map { it.toGeoPoint() }
-                followEngine = FollowRouteEngine(geo, gpx.map { it.elevation })
-                ctrl.setFollowRoute(geo)
+                applyFollowRoute(gpx, ctrl)
                 ctrl.setFollowRouteStyle(
                     prefs.followColor, prefs.followWidth, showFollowArrows(prefs), prefs.followProgress,
                     prefs.followArrowColor, prefs.followArrowSize,
@@ -1552,7 +1563,7 @@ class MapViewerActivity : ComponentActivity() {
                 // base-map change mid-recording the caller passes frame=false so the live-follow
                 // camera isn't yanked off the athlete's position.
                 if (frame) ctrl.frameFollowRoute()
-                DebugLog.i("Follow", "dibuixada · ${geo.size} punts · ${ctrl.followDebug()}")
+                DebugLog.i("Follow", "dibuixada · ${gpx.size} punts · ${ctrl.followDebug()}")
                 maybePrefetchRoute(prefs, ctrl, id)
             } else {
                 DebugLog.w("Follow", "ruta buida (id=$id): loadGpxRoute ha tornat 0 punts")
@@ -1580,9 +1591,7 @@ class MapViewerActivity : ComponentActivity() {
         if (!premiumContinuation(PremiumFeature.ROUTE_FOLLOWING)) return
         announcedTurns.clear()
         if (gpx.isEmpty()) return
-        val geo = gpx.map { it.toGeoPoint() }
-        followEngine = FollowRouteEngine(geo, gpx.map { it.elevation })
-        ctrl.setFollowRoute(geo)
+        applyFollowRoute(gpx, ctrl)
         ctrl.setFollowRouteStyle(
                     prefs.followColor, prefs.followWidth, showFollowArrows(prefs), prefs.followProgress,
                     prefs.followArrowColor, prefs.followArrowSize,
@@ -1592,7 +1601,7 @@ class MapViewerActivity : ComponentActivity() {
         offRouteVibrate = prefs.offRouteVibrate
         following = true
         if (frame) ctrl.frameFollowRoute()
-        DebugLog.i("Follow", "ruta inline dibuixada · ${geo.size} punts")
+        DebugLog.i("Follow", "ruta inline dibuixada · ${gpx.size} punts")
     }
 
     private var prefetchedRouteKey: String? = null
@@ -1683,6 +1692,7 @@ class MapViewerActivity : ComponentActivity() {
             announceScheduler?.reset()
             announcedTurns.clear()
             offRouteAlerter.reset()
+            lastFollowProgress = null
         }
         recordingWasActive = recording
 
@@ -1693,8 +1703,11 @@ class MapViewerActivity : ComponentActivity() {
         var metrics = MetricsCalculator.compute(segs, stats, recording)
 
         // Follow-route: compute state once, drive metrics + progress split + off-route alert.
-        val current = segs.lastOrNull()?.lastOrNull { it.latLong != null }?.latLong
-        val state = current?.let { followEngine?.update(it) }
+        val latest = segs.lastOrNull()?.lastOrNull { it.latLong != null }
+        val state = latest?.latLong?.let {
+            followEngine?.update(it, lastFollowProgress, latest.bearing?.takeIf { latest.speed >= 1.0 })
+        }
+        if (state != null) lastFollowProgress = state.progressMeters
 
         if (followMode && recording) {
             // Adaptive zoom: closer to a route turn/junction → zoom in; straights → zoom out.
@@ -1737,11 +1750,15 @@ class MapViewerActivity : ComponentActivity() {
                 }
                 if (tier != null && announcedTurns.add(turn.index to tier)) {
                     if (announceVoice && announcer != null) {
-                        announcer?.speak(
-                            cat.rumb.app.viewer.audio.AnnouncementText.turn(
-                                announceLang, turn.left, if (tier == 0) 150 else 0,
-                            ),
-                        )
+                        val meters = if (tier == 0) 150 else 0
+                        val phrase = if (turn.uTurn) {
+                            val config = android.content.res.Configuration(resources.configuration)
+                            config.setLocale(announceLang.locale)
+                            createConfigurationContext(config).turnAround(meters)
+                        } else {
+                            cat.rumb.app.viewer.audio.AnnouncementText.turn(announceLang, turn.left, meters)
+                        }
+                        announcer?.speak(phrase)
                     } else {
                         AlertFeedback.beeps(if (tier == 0) 2 else 3, beepSound)
                     }

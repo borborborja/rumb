@@ -2,9 +2,32 @@ package cat.rumb.app.data.gpx
 
 import cat.rumb.app.data.opentracks.model.GeoPoint
 import java.io.InputStream
-import java.io.StringWriter
+import java.math.BigDecimal
+import java.math.RoundingMode
 import java.time.Instant
-import java.util.Locale
+
+/** Fixed-point GPX/TCX decimals. Reuse the XML buffer instead of allocating a Formatter per fix. */
+internal fun StringBuilder.decimal(value: Double, digits: Int): StringBuilder {
+    val scale = when (digits) {
+        1 -> 10L
+        7 -> 10_000_000L
+        else -> error("Precisió no admesa")
+    }
+    val scaled = kotlin.math.abs(value) * scale
+    // At a rounding boundary retain decimal HALF_UP behavior even for inexact binary products.
+    if (scaled > 1e14 || kotlin.math.abs(scaled % 1 - 0.5) <= Math.ulp(scaled)) {
+        return append(BigDecimal.valueOf(value).setScale(digits, RoundingMode.HALF_UP).toPlainString())
+    }
+    val fixed = (scaled + 0.5).toLong()
+    if (value < 0 && fixed > 0) append('-')
+    append(fixed / scale).append('.')
+    var place = scale / 10
+    while (place > 0) {
+        append('0' + (fixed / place % 10).toInt())
+        place /= 10
+    }
+    return this
+}
 
 /** A single GPX track point with optional elevation/time and sensor extensions. */
 data class GpxPoint(
@@ -16,6 +39,8 @@ data class GpxPoint(
     val heartRate: Double? = null,
     val cadence: Double? = null,
     val power: Double? = null,
+    /** First point after a pause. Never count the gap as a leg. */
+    val segmentStart: Boolean = false,
 ) {
     fun toGeoPoint() = GeoPoint(latitude, longitude)
 
@@ -24,6 +49,18 @@ data class GpxPoint(
 
 /** An imported/exported route: an ordered list of points and a name. */
 data class GpxRoute(val name: String?, val points: List<GpxPoint>)
+
+/** Split a viewport's [from, until) slice without joining the two sides of a recorded pause. */
+internal inline fun lineRanges(from: Int, until: Int, breakBefore: (Int) -> Boolean): List<IntRange> {
+    val result = mutableListOf<IntRange>()
+    var start = from
+    for (end in from + 1..until) {
+        if (end < until && !breakBefore(end)) continue
+        if (end - start >= 2) result.add(start until end)
+        start = end
+    }
+    return result
+}
 
 /**
  * Minimal GPX 1.1 reader/writer. Streams XML on Android and the JVM.
@@ -40,7 +77,8 @@ object Gpx {
      */
     fun write(name: String, points: List<GpxPoint>, type: String? = null): String {
         val hasExt = points.any { it.hasExtensions }
-        val sw = StringWriter()
+        val sw = StringBuilder()
+        val times = TrackClock()
         sw.append("""<?xml version="1.0" encoding="UTF-8"?>""").append('\n')
         sw.append("""<gpx version="1.1" creator="Rumb" xmlns="http://www.topografix.com/GPX/1/1"""")
         if (hasExt) sw.append(""" xmlns:gpxtpx="http://www.garmin.com/xmlschemas/TrackPointExtension/v1"""")
@@ -49,20 +87,25 @@ object Gpx {
         // <type> hints the activity type to consumers (Strava/Endurain) so they don't have to guess.
         if (!type.isNullOrBlank()) sw.append("    <type>").append(escape(type)).append("</type>\n")
         sw.append("    <trkseg>\n")
-        for (p in points) {
-            sw.append(String.format(Locale.US, "      <trkpt lat=\"%.7f\" lon=\"%.7f\">", p.latitude, p.longitude))
-            sw.append('\n')
-            p.elevation?.let { sw.append(String.format(Locale.US, "        <ele>%.1f</ele>%n", it)) }
-            p.time?.let { sw.append("        <time>").append(it.toString()).append("</time>\n") }
-            if (p.hasExtensions) {
-                sw.append("        <extensions>\n          <gpxtpx:TrackPointExtension>\n")
-                p.heartRate?.let { sw.append("            <gpxtpx:hr>").append(it.toInt().toString()).append("</gpxtpx:hr>\n") }
-                p.cadence?.let { sw.append("            <gpxtpx:cad>").append(it.toInt().toString()).append("</gpxtpx:cad>\n") }
-                sw.append("          </gpxtpx:TrackPointExtension>\n")
-                p.power?.let { sw.append("          <power>").append(it.toInt().toString()).append("</power>\n") }
-                sw.append("        </extensions>\n")
+        for ((index, p) in points.withIndex()) {
+            if (index > 0 && p.segmentStart) sw.append("    </trkseg>\n    <trkseg>\n")
+            sw.append("<trkpt lat=\"").decimal(p.latitude, 7)
+                .append("\" lon=\"").decimal(p.longitude, 7).append("\">")
+            p.elevation?.takeIf { it.isFinite() }?.let { sw.append("<ele>").decimal(it, 1).append("</ele>") }
+            p.time?.let {
+                sw.append("<time>")
+                times.append(sw, it)
+                sw.append("</time>")
             }
-            sw.append("      </trkpt>\n")
+            if (p.hasExtensions) {
+                sw.append("<extensions><gpxtpx:TrackPointExtension>")
+                p.heartRate?.let { sw.append("<gpxtpx:hr>").append(it.toInt()).append("</gpxtpx:hr>") }
+                p.cadence?.let { sw.append("<gpxtpx:cad>").append(it.toInt()).append("</gpxtpx:cad>") }
+                sw.append("</gpxtpx:TrackPointExtension>")
+                p.power?.let { sw.append("<power>").append(it.toInt()).append("</power>") }
+                sw.append("</extensions>")
+            }
+            sw.append("</trkpt>\n")
         }
         sw.append("    </trkseg>\n  </trk>\n</gpx>\n")
         return sw.toString()

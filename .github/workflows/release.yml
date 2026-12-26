@@ -40,22 +40,27 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: ./gradlew :app:assembleGithubRelease --no-daemon
+        run: ./gradlew :app:assembleGithubRelease :wear:assembleRelease --no-daemon
 
       - name: Rename APK
         run: |
           mkdir -p dist
           cp app/build/outputs/apk/github/release/app-github-release.apk "dist/Rumb-${GITHUB_REF_NAME}.apk"
+          # Older phone versions take the first .apk. Keep only the handset APK at top level.
+          cp wear/build/outputs/apk/release/wear-release.apk "Rumb-Wear-${GITHUB_REF_NAME}.apk"
+          zip -j "dist/Rumb-Wear-${GITHUB_REF_NAME}.zip" "Rumb-Wear-${GITHUB_REF_NAME}.apk"
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
           name: Rumb-apk
-          path: dist/*.apk
+          path: dist/
 
       - name: Publish GitHub Release
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
-          files: dist/*.apk
+          files: |
+            dist/*.apk
+            dist/*.zip
           generate_release_notes: true

@@ -10,6 +10,9 @@
     <string name="routes_distance_km_format">%1$.2f km</string>
     <string name="routes_ascent_m_format">%1$d m</string>
     <string name="routes_source_collection">Font: %1$s · Col·lecció: %2$s</string>
+    <string name="routes_send_wear">Envia al rellotge</string>
+    <string name="routes_wear_queued">Ruta a la cua per a Wear OS</string>
+    <string name="routes_wear_error">No s’ha pogut posar la ruta a la cua. Comprova els serveis de Google Play.</string>
     <string name="routes_follow_this_route">Seguir aquesta ruta</string>
     <string name="routes_active_follow_toast">Ruta activa per seguir</string>
     <string name="routes_rename">Renombrar</string>

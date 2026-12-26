@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nav_turn_around">Da la vuelta</string>
+    <plurals name="nav_turn_around_in">
+        <item quantity="one">Dentro de %1$d metro, da la vuelta</item>
+        <item quantity="other">Dentro de %1$d metros, da la vuelta</item>
+    </plurals>
+</resources>

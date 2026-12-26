@@ -10,6 +10,9 @@
     <string name="routes_distance_km_format">%1$.2f km</string>
     <string name="routes_ascent_m_format">%1$d m</string>
     <string name="routes_source_collection">Fonte: %1$s · Coleção: %2$s</string>
+    <string name="routes_send_wear">Enviar para o relógio</string>
+    <string name="routes_wear_queued">Rota em fila para o Wear OS</string>
+    <string name="routes_wear_error">Não foi possível colocar a rota na fila. Verifique os serviços Google Play.</string>
     <string name="routes_follow_this_route">Seguir esta rota</string>
     <string name="routes_active_follow_toast">Rota ativa para seguir</string>
     <string name="routes_rename">Renomear</string>

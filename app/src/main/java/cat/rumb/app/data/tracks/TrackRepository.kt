@@ -77,7 +77,7 @@ class TrackRepository(
                 name = name,
                 collection = collection,
                 source = source,
-                distanceMeters = routeDistance(points.map { it.toGeoPoint() }),
+                distanceMeters = recordedDistance(points),
                 pointCount = points.size,
                 // Downloaded activities keep their real recorded date; imports/recordings use now().
                 createdAt = createdAtMillis ?: now(),
@@ -130,6 +130,7 @@ class TrackRepository(
                 id = 0,
                 kind = TrackKind.ROUTE,
                 collection = "General",
+                recordedMetrics = null,
                 createdAt = now(),
                 remoteId = null,
                 // A route copy is fully independent of the library original: it carries no
@@ -148,7 +149,8 @@ class TrackRepository(
         dao.insert(
             existing.copy(
                 name = name,
-                distanceMeters = routeDistance(points.map { it.toGeoPoint() }),
+                distanceMeters = recordedDistance(points),
+                recordedMetrics = null,
                 pointCount = points.size,
                 gpx = Gpx.write(name, points),
                 ascentM = ascent(points),
@@ -183,6 +185,16 @@ class TrackRepository(
     suspend fun knownEndurainIds(): Set<Long> = withContext(Dispatchers.IO) { dao.knownRemoteIds().toSet() }
 
     companion object {
+        fun recordedDistance(points: List<GpxPoint>): Double {
+            var acc = 0.0
+            for (i in 1 until points.size) {
+                if (!points[i].segmentStart) {
+                    acc += MetricsCalculator.distanceMeters(points[i - 1].toGeoPoint(), points[i].toGeoPoint())
+                }
+            }
+            return acc
+        }
+
         fun routeDistance(points: List<GeoPoint>): Double {
             var acc = 0.0
             for (i in 1 until points.size) acc += MetricsCalculator.distanceMeters(points[i - 1], points[i])
@@ -205,6 +217,7 @@ class TrackRepository(
             var gain = 0.0
             var prev: Double? = null
             for (p in points) {
+                if (p.segmentStart) prev = null
                 val e = p.elevation ?: continue
                 prev?.let { if (e > it) gain += e - it }
                 prev = e

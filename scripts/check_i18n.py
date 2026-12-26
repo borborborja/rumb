@@ -14,9 +14,10 @@ import re
 import sys
 import glob
 
-RES = os.path.join(os.path.dirname(__file__), "..", "app", "src", "main", "res")
-BASE = os.path.join(RES, "values")
+ROOT = os.path.join(os.path.dirname(__file__), "..")
 STRING_RE = re.compile(r'<string\s+name="([^"]+)"\s*>(.*?)</string>', re.DOTALL)
+PLURALS_RE = re.compile(r'<plurals\s+name="([^"]+)"\s*>(.*?)</plurals>', re.DOTALL)
+ITEM_RE = re.compile(r'<item\s+quantity="([^"]+)"\s*>(.*?)</item>', re.DOTALL)
 # Positional/simple printf specifiers and literal %% — order-insensitive multiset per key.
 FMT_RE = re.compile(r'%(?:\d+\$)?[-#+ 0,(]*\d*(?:\.\d+)?[a-zA-Z]|%%')
 
@@ -26,7 +27,18 @@ def parse(path):
         return None
     with open(path, encoding="utf-8") as f:
         text = f.read()
-    return {name: body for name, body in STRING_RE.findall(text)}
+    entries = dict(STRING_RE.findall(text))
+    for name, body in PLURALS_RE.findall(text):
+        # Locale-specific plural categories differ. Check the fallback and every explicit form.
+        items = ITEM_RE.findall(body)
+        forms = dict(items)
+        fallback = forms.get("other", "")
+        entries["plurals/" + name] = fallback
+        if len(items) != len(forms):
+            raise ValueError(f"{path}: duplicate plural category in {name}")
+        if not fallback or any(fmt_multiset(form) != fmt_multiset(fallback) for form in forms.values()):
+            raise ValueError(f"{path}: inconsistent format or missing other in {name}")
+    return entries
 
 
 def fmt_multiset(s):
@@ -38,21 +50,27 @@ def main():
     for a in sys.argv[1:]:
         if a.startswith("--locales"):
             locales = a.split("=", 1)[1].split(",") if "=" in a else sys.argv[sys.argv.index(a) + 1].split(",")
-    base_files = sorted(glob.glob(os.path.join(BASE, "strings_*.xml")))
+    modules = [module for module in ("app", "wear", "core") if os.path.isdir(os.path.join(ROOT, module))]
+    if locales is None:
+        locales = sorted({
+            os.path.basename(d)[len("values-"):]
+            for module in modules
+            for d in glob.glob(os.path.join(ROOT, module, "src", "main", "res", "values-*"))
+            if os.path.isdir(d)
+        })
+    return max(check(module, locales) for module in modules)
+
+
+def check(module, locales):
+    res = os.path.join(ROOT, module, "src", "main", "res")
+    base_files = sorted(glob.glob(os.path.join(res, "values", "strings_*.xml")))
     base = {}
     for bf in base_files:
         base[os.path.basename(bf)] = parse(bf) or {}
 
-    if locales is None:
-        locales = sorted(
-            os.path.basename(d)[len("values-"):]
-            for d in glob.glob(os.path.join(RES, "values-*"))
-            if os.path.isdir(d)
-        )
-
     problems = 0
     for loc in locales:
-        ldir = os.path.join(RES, "values-" + loc)
+        ldir = os.path.join(res, "values-" + loc)
         for fname, bstrings in base.items():
             lstrings = parse(os.path.join(ldir, fname))
             if lstrings is None:
@@ -76,7 +94,7 @@ def main():
     if problems:
         print(f"\n{problems} problem(s) found.")
         return 1
-    print(f"i18n OK · {len(locales)} locale(s) · {sum(len(v) for v in base.values())} keys each")
+    print(f"{module} i18n OK · {len(locales)} locale(s) · {sum(len(v) for v in base.values())} keys each")
     return 0
 
 

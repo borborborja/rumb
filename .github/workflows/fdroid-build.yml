@@ -30,14 +30,21 @@ jobs:
           "$SDKMANAGER" "platforms;android-$COMPILE_SDK" "build-tools;35.0.0"
       - name: Verify all distributions and translations
         run: |
-          ./gradlew :app:testPlayDebugUnitTest :app:testGithubDebugUnitTest :app:testFdroidDebugUnitTest --no-daemon
+          ./gradlew :app:testPlayDebugUnitTest :app:testGithubDebugUnitTest :app:testFdroidDebugUnitTest \
+            :core:testDebugUnitTest :wearlink:testDebugUnitTest :wear:testDebugUnitTest :wear:lintDebug --no-daemon
           python3 scripts/check_i18n.py
       - name: Build F-Droid preview APK
         run: |
-          rm -rf app/src/play app/src/testPlay
+          mkdir -p "$RUNNER_TEMP/rumb-fdroid"
+          git archive HEAD -- . ':!app/src/play' ':!app/src/testPlay' ':!app/src/withWear' \
+            ':!app/src/androidTestGithub' ':!app/src/testGithub/java/cat/rumb/app/wear' ':!wear' ':!wearlink' \
+            | tar -xf - -C "$RUNNER_TEMP/rumb-fdroid"
+          cd "$RUNNER_TEMP/rumb-fdroid"
           sed -i '/"playImplementation"(libs.billing)/d' app/build.gradle.kts
-          sed -i '/^billing = /d' gradle/libs.versions.toml
-          ./gradlew :app:assembleFdroidRelease --no-daemon
+          sed -i '/^billing = /d; /^play-services-wearable = /d; /^coroutines-play-services = /d' gradle/libs.versions.toml
+          ./gradlew :app:assembleFdroidRelease :app:testFdroidDebugUnitTest --no-daemon
+          mkdir -p "$GITHUB_WORKSPACE/app/build/outputs/apk/fdroid/release"
+          cp app/build/outputs/apk/fdroid/release/*.apk "$GITHUB_WORKSPACE/app/build/outputs/apk/fdroid/release/"
       - name: Upload preview and test reports
         uses: actions/upload-artifact@v4
         with:
@@ -45,4 +52,7 @@ jobs:
           path: |
             app/build/outputs/apk/fdroid/release/*.apk
             app/build/test-results/test*DebugUnitTest/*.xml
+            core/build/test-results/testDebugUnitTest/*.xml
+            wearlink/build/test-results/testDebugUnitTest/*.xml
+            wear/build/test-results/testDebugUnitTest/*.xml
           if-no-files-found: error

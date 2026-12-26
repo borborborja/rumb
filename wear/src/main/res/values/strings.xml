@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name" translatable="false">Rumb</string>
+    <string name="unit_m" translatable="false">m</string>
+    <string name="unit_km" translatable="false">km</string>
+    <string name="unit_pace" translatable="false">min/km</string>
+    <string name="unit_kmh" translatable="false">km/h</string>
+    <string name="unit_bpm" translatable="false">bpm</string>
+    <string name="unit_min" translatable="false">min</string>
+    <string name="gps" translatable="false">GPS</string>
+</resources>

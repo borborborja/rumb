@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nav_turn_around">Întoarce-te</string>
+    <plurals name="nav_turn_around_in">
+        <item quantity="one">Peste %1$d m, întoarce-te</item>
+        <item quantity="few">Peste %1$d m, întoarce-te</item>
+        <item quantity="other">Peste %1$d m, întoarce-te</item>
+    </plurals>
+</resources>

@@ -26,12 +26,13 @@ file — edit here, never duplicate content there. Architecture overview and pac
 
 ## Build, test, release
 
-- **JDK 17** required (`JAVA_HOME`), compileSdk/targetSdk 36, minSdk 26. Kotlin 2.0, AGP 8.10,
+- **JDK 17** required (`JAVA_HOME`), compileSdk/targetSdk 36, minSdk 26 (Wear OS 30). Kotlin 2.0, AGP 8.10,
   Compose (BOM), KSP. Version catalog in `gradle/libs.versions.toml`.
 - Build: `./gradlew :app:assembleGithubDebug` · Tests: `./gradlew :app:testPlayDebugUnitTest :app:testGithubDebugUnitTest`
-  (JUnit 5 + MockK + AssertJ + coroutines-test; ~55 files under `app/src/test/`; there is NO
-  `androidTest/` — hard logic is deliberately extracted into pure JVM-testable classes; keep
-  doing that: new logic goes in a pure class + unit test, not inside an Activity/Service).
+  (JUnit 5 + MockK + AssertJ + coroutines-test). Keep hard logic in pure JVM-testable classes.
+  Run `./gradlew :core:testDebugUnitTest :wearlink:testDebugUnitTest :wear:testDebugUnitTest`
+  for shared logic and the watch. Room integration tests live in `app/src/androidTestGithub/`
+  and `wear/src/androidTest/`. See `docs/wear-os.md` for device checks.
 - i18n check after touching any `res/values*/strings_*.xml`: `python3 scripts/check_i18n.py`
   (exit 1 = missing keys or broken printf specifiers in some locale).
 - **Release**: follow `DEPLOY.md` (single source of truth for the process — update it in the
@@ -39,7 +40,11 @@ file — edit here, never duplicate content there. Architecture overview and pac
   commit, tag `vX.Y.Z`, push tag → CI builds the signed APK and publishes the GitHub Release.
   Local `assembleRelease` falls back to the **debug** key (real keystore only exists in CI) —
   a locally built release APK will not install over a published one.
-- Minify is OFF even in release. Distribution flavors: `github` retains APK updates and the
+- Minify is OFF for mobile. The standalone `:wear` release shrinks code and resources. Keep
+  the two apps under the same application id and signing certificate. The Google Data Layer
+  stays in `:wearlink` and phone `src/withWear` (GitHub and Play only). Shared recording,
+  navigation and metrics live in `:core` with their original package names and attribution.
+  Distribution flavors: `github` retains APK updates and the
   LAN desktop; `play` excludes the installer code/permission and the plaintext HTTP desktop
   server, screen, navigation and NanoHTTPD dependency. `fdroid` also excludes the updater/LAN
   server, includes every advanced feature without payment and has no Billing dependency.
@@ -119,20 +124,21 @@ more than an honest "unverified".
 
 ## Room migration protocol
 
-`RumbDatabase` lives in `data/tracks/FollowTrack.kt` ("rumb.db", currently **version 12**).
+`RumbDatabase` lives in `data/tracks/FollowTrack.kt` ("rumb.db", currently **version 14**).
+`WatchDatabase` lives in `wear/.../data/WatchDatabase.kt` ("rumb-watch.db", version 1).
 Any entity/schema change requires, in the same commit:
 1. Bump `version` in the `@Database` annotation.
 2. Hand-write `MIGRATION_x_y` next to the existing ones in `FollowTrack.kt`.
 3. Register it in `RumbApplication`'s `addMigrations(...)` chain.
 
 ```kotlin
-// FollowTrack.kt — @Database(version = 13, …) plus, next to its siblings:
-val MIGRATION_12_13 = object : androidx.room.migration.Migration(12, 13) {
+// FollowTrack.kt — @Database(version = 15, …) plus, next to its siblings:
+val MIGRATION_14_15 = object : androidx.room.migration.Migration(14, 15) {
     override fun migrate(db: SupportSQLiteDatabase) {
         db.execSQL("ALTER TABLE follow_tracks ADD COLUMN foo INTEGER NOT NULL DEFAULT 0")
     }
 }
-// RumbApplication.kt — append RumbDatabase.MIGRATION_12_13 to addMigrations(…)
+// RumbApplication.kt — append RumbDatabase.MIGRATION_14_15 to addMigrations(…)
 ```
 
 Quirks to respect: competition/circuit unification (v11) left orphaned competition columns in

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nav_turn_around">Развернитесь</string>
+    <plurals name="nav_turn_around_in">
+        <item quantity="one">Через %1$d м развернитесь</item>
+        <item quantity="few">Через %1$d м развернитесь</item>
+        <item quantity="many">Через %1$d м развернитесь</item>
+        <item quantity="other">Через %1$d м развернитесь</item>
+    </plurals>
+</resources>

@@ -30,7 +30,7 @@ jobs:
           "$SDKMANAGER" "platforms;android-$COMPILE_SDK" "build-tools;35.0.0"
 
       - name: Run unit tests
-        run: ./gradlew :app:testPlayDebugUnitTest --no-daemon
+        run: ./gradlew :app:testPlayDebugUnitTest :core:testDebugUnitTest :wearlink:testDebugUnitTest :wear:testDebugUnitTest --no-daemon
 
       - name: Decode release keystore
         env:
@@ -52,19 +52,27 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: ./gradlew :app:bundlePlayRelease --no-daemon
+        run: ./gradlew :app:bundlePlayRelease :wear:bundleRelease --no-daemon
 
       - name: Verify bundle signature and prepare artifact
         run: |
           BUNDLE=app/build/outputs/bundle/playRelease/app-play-release.aab
-          jarsigner -verify "$BUNDLE" > "$RUNNER_TEMP/bundle-signature.txt"
-          grep -q 'jar verified.' "$RUNNER_TEMP/bundle-signature.txt"
+          WATCH=wear/build/outputs/bundle/release/wear-release.aab
+          for artifact in "$BUNDLE" "$WATCH"; do
+            jarsigner -verify "$artifact" > "$RUNNER_TEMP/bundle-signature.txt"
+            grep -q 'jar verified.' "$RUNNER_TEMP/bundle-signature.txt"
+          done
           VERSION_NAME=$(sed -nE 's/^[[:space:]]*versionName = "([^"]+)".*/\1/p' app/build.gradle.kts)
           VERSION_CODE=$(sed -nE 's/^[[:space:]]*versionCode = ([0-9]+).*/\1/p' app/build.gradle.kts)
           test -n "$VERSION_NAME"
           test -n "$VERSION_CODE"
+          WEAR_NAME=$(sed -nE 's/^[[:space:]]*versionName = "([^"]+)".*/\1/p' wear/build.gradle.kts)
+          WEAR_CODE=$(sed -nE 's/^[[:space:]]*versionCode = ([0-9_]+).*/\1/p' wear/build.gradle.kts | tr -d _)
+          test "$WEAR_NAME" = "$VERSION_NAME"
+          test "$WEAR_CODE" -eq "$((1000000+VERSION_CODE))"
           mkdir -p dist
           cp "$BUNDLE" "dist/Rumb-$VERSION_NAME-vc$VERSION_CODE.aab"
+          cp "$WATCH" "dist/Rumb-Wear-$VERSION_NAME-vc$WEAR_CODE.aab"
           (cd dist && sha256sum *.aab > SHA256SUMS)
 
       - name: Upload signed bundle
@@ -82,6 +90,9 @@ jobs:
           path: |
             app/build/reports/tests/testPlayDebugUnitTest/
             app/build/test-results/testPlayDebugUnitTest/
+            core/build/test-results/testDebugUnitTest/
+            wearlink/build/test-results/testDebugUnitTest/
+            wear/build/test-results/testDebugUnitTest/
 
       - name: Remove temporary signing key
         if: always()

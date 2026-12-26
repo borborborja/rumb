@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nav_turn_around">Turn around</string>
+    <plurals name="nav_turn_around_in">
+        <item quantity="one">Turn around in %1$d meter</item>
+        <item quantity="other">Turn around in %1$d meters</item>
+    </plurals>
+</resources>

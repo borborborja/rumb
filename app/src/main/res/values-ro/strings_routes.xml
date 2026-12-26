@@ -10,6 +10,9 @@
     <string name="routes_distance_km_format">%1$.2f km</string>
     <string name="routes_ascent_m_format">%1$d m</string>
     <string name="routes_source_collection">Sursă: %1$s · Colecție: %2$s</string>
+    <string name="routes_send_wear">Trimite pe ceas</string>
+    <string name="routes_wear_queued">Traseu în așteptare pentru Wear OS</string>
+    <string name="routes_wear_error">Nu s-a putut adăuga traseul în coadă. Verifică serviciile Google Play.</string>
     <string name="routes_follow_this_route">Urmează acest traseu</string>
     <string name="routes_active_follow_toast">Traseu activ pentru urmat</string>
     <string name="routes_rename">Redenumește</string>

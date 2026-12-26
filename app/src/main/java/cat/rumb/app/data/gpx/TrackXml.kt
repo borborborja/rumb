@@ -40,8 +40,11 @@ internal class BoundedInput(
 internal class TrackXml(private val format: TrackFormat) : DefaultHandler2() {
     private val elements = ArrayDeque<String>()
     private val points = ArrayList<GpxPoint>()
+    private val times = TrackClock()
     private var name: String? = null
     private var priority = 0
+    private var newSegment = false
+    private var trackInLap = false
     private var point: Sample? = null
     private var field: String? = null
     private val text = StringBuilder()
@@ -85,16 +88,23 @@ internal class TrackXml(private val format: TrackFormat) : DefaultHandler2() {
         elements.addLast(tag)
         when (format) {
             TrackFormat.GPX -> when (tag) {
+                "trkseg" -> newSegment = true
                 "name" -> if (name == null) capture(tag)
                 "trkpt", "rtept", "wpt" -> {
                     point = Sample(tag, elements.size).apply {
-                        latitude = attributes.getValue("lat")?.toDoubleOrNull()
-                        longitude = attributes.getValue("lon")?.toDoubleOrNull()
+                        latitude = attributes.getValue("lat")?.finiteNumber()
+                        longitude = attributes.getValue("lon")?.finiteNumber()
                     }
                 }
                 "time", "ele", "hr", "cad", "power" -> if (point != null) capture(tag)
             }
             TrackFormat.TCX -> when (tag) {
+                "Lap" -> trackInLap = false
+                "Track" -> {
+                    // A lap boundary alone is not a pause. A second Track inside one lap is.
+                    newSegment = trackInLap
+                    trackInLap = true
+                }
                 "Activity" -> if (name == null) name = attributes.getValue("Sport")?.takeIf { it.isNotBlank() }
                 "Trackpoint" -> point = Sample(tag, elements.size)
                 "LatitudeDegrees", "LongitudeDegrees" -> if (point != null && parent == "Position") capture(tag)
@@ -153,9 +163,9 @@ internal class TrackXml(private val format: TrackFormat) : DefaultHandler2() {
                 when (tag) {
                     "name" -> name = value
                     "coord" -> coordinate(value.split(WHITESPACE), 1)
-                    "LatitudeDegrees" -> point?.latitude = value.toDoubleOrNull()
-                    "LongitudeDegrees" -> point?.longitude = value.toDoubleOrNull()
-                    "time", "Time" -> point?.time = parseTrackTime(value)
+                    "LatitudeDegrees" -> point?.latitude = value.finiteNumber()
+                    "LongitudeDegrees" -> point?.longitude = value.finiteNumber()
+                    "time", "Time" -> point?.time = times.read(value)
                     "ele", "AltitudeMeters" -> point?.altitude = value.finiteNumber()
                     "hr", "Value" -> point?.hr = value.finiteNumber()
                     "cad", "Cadence" -> point?.cadence = value.finiteNumber()
@@ -185,12 +195,17 @@ internal class TrackXml(private val format: TrackFormat) : DefaultHandler2() {
     }
 
     private fun coordinate(parts: List<String>, rank: Int) {
-        val lon = parts.getOrNull(0)?.toDoubleOrNull()
-        val lat = parts.getOrNull(1)?.toDoubleOrNull()
+        val lon = parts.getOrNull(0)?.finiteNumber()
+        val lat = parts.getOrNull(1)?.finiteNumber()
         addPoint(rank, lat, lon, parts.getOrNull(2)?.finiteNumber())
     }
 
-    private fun String.finiteNumber() = toDoubleOrNull()?.takeIf { it.isFinite() }
+    // On Android, toDoubleOrNull() runs a regular expression on every scalar.
+    private fun String.finiteNumber() = try {
+        toDouble().takeIf { it.isFinite() }
+    } catch (_: NumberFormatException) {
+        null
+    }
 
     /** GPX prefers valid track points over route points over waypoints. KML prefers LineStrings. */
     private fun addPoint(
@@ -203,7 +218,8 @@ internal class TrackXml(private val format: TrackFormat) : DefaultHandler2() {
             priority = rank
         }
         if (points.size >= 250_000) throw SAXException("Massa punts a la ruta")
-        points.add(GpxPoint(lat, lon, altitude, time, hr, cadence, power))
+        points.add(GpxPoint(lat, lon, altitude, time, hr, cadence, power, newSegment && points.isNotEmpty()))
+        newSegment = false
     }
 
     private companion object {

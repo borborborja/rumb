@@ -9,6 +9,7 @@ import androidx.room.OnConflictStrategy
 import androidx.room.PrimaryKey
 import androidx.room.Query
 import androidx.room.RoomDatabase
+import androidx.room.Transaction
 import androidx.room.TypeConverter
 import androidx.room.TypeConverters
 import kotlinx.coroutines.flow.Flow
@@ -23,6 +24,9 @@ object TrackKind {
 }
 
 class Converters {
+    @TypeConverter fun metricsToString(metrics: RecordedMetrics?): String? = metrics?.encode()
+    @TypeConverter fun stringToMetrics(raw: String?): RecordedMetrics? =
+        raw?.let { runCatching { RecordedMetrics.decode(it) }.getOrNull() }
     @TypeConverter fun sourceToString(s: TrackSource): String = s.name
     @TypeConverter fun stringToSource(s: String): TrackSource = TrackSource.valueOf(s)
 }
@@ -56,7 +60,7 @@ data class FollowTrackEntity(
     @ColumnInfo(name = "is_competition") val isCompetition: Boolean = false,
     /** Set on attempts recorded in competition mode: the reference track's id. */
     @ColumnInfo(name = "competition_ref_id") val competitionRefId: Long? = null,
-    /** Total elapsed ms (first→last timed point). null = pending; 0 = checked, untimed. */
+    /** Recorded duration or first-to-last timed point. null = pending; 0 = checked, untimed. */
     @ColumnInfo(name = "duration_ms") val durationMs: Long? = null,
     /** Archived tracks leave the normal lists (the "Arxivats" pseudo-folder) but keep everything. */
     val archived: Boolean = false,
@@ -66,6 +70,8 @@ data class FollowTrackEntity(
     val laps: String? = null,
     /** On trainings: the route id this activity was recorded while following (null = free recording). */
     @ColumnInfo(name = "followed_route_id") val followedRouteId: Long? = null,
+    /** Optional sensor totals for a recording. Never attached to a route template. */
+    @ColumnInfo(name = "recorded_metrics") val recordedMetrics: RecordedMetrics? = null,
 )
 
 /** Projection for the municipality backfill queue. */
@@ -75,13 +81,20 @@ data class IdLatLon(
     @ColumnInfo(name = "start_lon") val startLon: Double,
 )
 
+/** Retained after a local deletion so retrying an unacknowledged transfer cannot resurrect it. */
+@Entity(tableName = "wear_receipts")
+data class WearReceipt(
+    @PrimaryKey @ColumnInfo(name = "transfer_id") val transferId: String,
+    @ColumnInfo(name = "track_id") val trackId: Long,
+)
+
 @Dao
 interface FollowTrackDao {
     @Query(
         "SELECT id, name, collection, source, distance_meters, point_count, created_at, remote_id, kind, " +
             "activity_type, municipality, ascent_m, start_lat, start_lon, meta_done, " +
             "is_competition, competition_ref_id, duration_ms, archived, competition_archived, laps, " +
-            "followed_route_id, '' AS gpx " +
+            "followed_route_id, recorded_metrics, '' AS gpx " +
             "FROM follow_tracks ORDER BY created_at DESC",
     )
     fun observeSummaries(): Flow<List<FollowTrackEntity>>
@@ -91,7 +104,7 @@ interface FollowTrackDao {
         "SELECT id, name, collection, source, distance_meters, point_count, created_at, remote_id, kind, " +
             "activity_type, municipality, ascent_m, start_lat, start_lon, meta_done, " +
             "is_competition, competition_ref_id, duration_ms, archived, competition_archived, laps, " +
-            "followed_route_id, '' AS gpx " +
+            "followed_route_id, recorded_metrics, '' AS gpx " +
             "FROM follow_tracks WHERE followed_route_id = :routeId AND kind = 'TRAINING' ORDER BY created_at DESC",
     )
     suspend fun trainingsForRoute(routeId: Long): List<FollowTrackEntity>
@@ -99,8 +112,41 @@ interface FollowTrackDao {
     @Query("UPDATE follow_tracks SET collection = :newName WHERE collection = :oldName AND kind = :kind")
     suspend fun renameCollection(oldName: String, newName: String, kind: String)
 
-    @Query("SELECT * FROM follow_tracks WHERE id = :id")
-    suspend fun getById(id: Long): FollowTrackEntity?
+    @Query("SELECT track_id FROM wear_receipts WHERE transfer_id = :transferId")
+    suspend fun receivedTrack(transferId: String): Long?
+
+    @Insert
+    suspend fun insertReceipt(receipt: WearReceipt)
+
+    // A multi-hour activity with heart samples can exceed Android's cursor window. Avoid fetching
+    // that entire column into a single row. SQLite substr() counts characters, not UTF-8 bytes.
+    @Query(
+        "SELECT id, name, collection, source, distance_meters, point_count, created_at, remote_id, kind, " +
+            "activity_type, municipality, ascent_m, start_lat, start_lon, meta_done, is_competition, " +
+            "competition_ref_id, duration_ms, archived, competition_archived, laps, followed_route_id, recorded_metrics, " +
+            "substr(gpx, 1, 200000) AS gpx FROM follow_tracks WHERE id = :id",
+    )
+    suspend fun firstChunk(id: Long): FollowTrackEntity?
+
+    @Query("SELECT substr(gpx, :offset, 200000) FROM follow_tracks WHERE id = :id")
+    suspend fun nextChunk(id: Long, offset: Int): String
+
+    @Transaction
+    suspend fun getById(id: Long): FollowTrackEntity? {
+        val track = firstChunk(id) ?: return null
+        if (track.gpx.length < 200_000) return track
+        val gpx = buildString {
+            append(track.gpx)
+            var offset = 200_001
+            while (true) {
+                val chunk = nextChunk(id, offset)
+                append(chunk)
+                if (chunk.length < 200_000) break
+                offset += 200_000
+            }
+        }
+        return track.copy(gpx = gpx)
+    }
 
     @Query("UPDATE follow_tracks SET name = :name WHERE id = :id")
     suspend fun rename(id: Long, name: String)
@@ -151,6 +197,7 @@ interface FollowTrackDao {
 @Database(
     entities = [
         FollowTrackEntity::class,
+        WearReceipt::class,
         SyncStatusEntity::class,
         cat.rumb.app.data.recording.RecordingEntity::class,
         cat.rumb.app.data.recording.RecordingPointEntity::class,
@@ -159,7 +206,7 @@ interface FollowTrackDao {
         // Weight-control module (self-contained; remove this line to drop the feature's storage).
         cat.rumb.app.scale.WeighInEntity::class,
     ],
-    version = 12,
+    version = 14,
     exportSchema = false,
 )
 @TypeConverters(Converters::class)
@@ -174,6 +221,23 @@ abstract class RumbDatabase : RoomDatabase() {
         // Circuit ids are shifted into a high range when merged so they never collide with ROUTE
         // competition ids (which reuse the small follow_tracks id).
         private const val CIRCUIT_ID_OFFSET = 1_000_000_000L
+
+        /** Keep v13 transfers readable. Existing rows fall back to their GPX measurements. */
+        val MIGRATION_13_14 = object : androidx.room.migration.Migration(13, 14) {
+            override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE follow_tracks ADD COLUMN recorded_metrics TEXT")
+            }
+        }
+
+        /** v13 records successful watch imports in the same transaction as the workout. */
+        val MIGRATION_12_13 = object : androidx.room.migration.Migration(12, 13) {
+            override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `wear_receipts` (" +
+                        "`transfer_id` TEXT NOT NULL, `track_id` INTEGER NOT NULL, PRIMARY KEY(`transfer_id`))",
+                )
+            }
+        }
 
         /**
          * v11: unify competitions (ROUTE) and circuits (LAP) into one model. Creates competitions +

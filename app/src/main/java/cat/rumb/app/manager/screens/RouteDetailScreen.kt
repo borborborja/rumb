@@ -181,6 +181,10 @@ fun RouteDetailScreen(
                     Toast.makeText(context, context.getString(R.string.routes_active_follow_toast), Toast.LENGTH_SHORT).show()
                 }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.routes_follow_this_route)) }
 
+                if (e != null && gpx.size >= 2) {
+                    cat.rumb.app.wear.WearRouteButton(e, gpx, onOpenPremium)
+                }
+
                 OutlinedButton(onClick = { onEditTrace(trackId) }, modifier = Modifier.fillMaxWidth()) {
                     Icon(Icons.Filled.Edit, contentDescription = null)
                     Text("  " + stringResource(R.string.routes_edit_trace))

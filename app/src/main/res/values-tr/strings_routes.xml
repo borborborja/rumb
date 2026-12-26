@@ -10,6 +10,9 @@
     <string name="routes_distance_km_format">%1$.2f km</string>
     <string name="routes_ascent_m_format">%1$d m</string>
     <string name="routes_source_collection">Kaynak: %1$s · Koleksiyon: %2$s</string>
+    <string name="routes_send_wear">Saate gönder</string>
+    <string name="routes_wear_queued">Rota Wear OS için sıraya alındı</string>
+    <string name="routes_wear_error">Rota sıraya alınamadı. Google Play hizmetlerini kontrol edin.</string>
     <string name="routes_follow_this_route">Bu rotayı takip et</string>
     <string name="routes_active_follow_toast">Rota takip için etkin</string>
     <string name="routes_rename">Yeniden adlandır</string>

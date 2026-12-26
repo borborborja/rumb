@@ -22,8 +22,7 @@ class UpdateRepository(
         val release = api.latestRelease(owner, repo)
         val remote = release.tagName.removePrefix("v").trim()
         if (compareVersions(remote, BuildConfig.VERSION_NAME) <= 0) return@withContext null
-        val apk = release.assets.firstOrNull { it.name.endsWith(".apk", ignoreCase = true) }
-            ?: return@withContext null
+        val apk = phoneApk(release.assets) ?: return@withContext null
         UpdateInfo(
             version = remote,
             changelog = release.body?.takeIf { it.isNotBlank() } ?: release.name ?: "v$remote",
@@ -33,6 +32,11 @@ class UpdateRepository(
     }
 
     companion object {
+        /** Wear packages use the same application id and certificate, but different hardware. */
+        internal fun phoneApk(assets: List<GitHubAsset>) = assets.firstOrNull {
+            it.name.endsWith(".apk", ignoreCase = true) && !it.name.contains("wear", ignoreCase = true)
+        }
+
         /** Semantic-ish comparison: returns >0 if a>b, 0 if equal, <0 if a<b. Non-numeric parts ignored. */
         fun compareVersions(a: String, b: String): Int {
             val pa = a.split('.', '-').mapNotNull { it.toIntOrNull() }

@@ -16,4 +16,6 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "Rumb"
-include(":app")
+include(":app", ":core")
+// The F-Droid build strips the Google Play services modules before configuration.
+if (file("wearlink").isDirectory) include(":wearlink", ":wear")

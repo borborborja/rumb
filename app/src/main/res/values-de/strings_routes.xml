@@ -10,6 +10,9 @@
     <string name="routes_distance_km_format">%1$.2f km</string>
     <string name="routes_ascent_m_format">%1$d m</string>
     <string name="routes_source_collection">Quelle: %1$s · Sammlung: %2$s</string>
+    <string name="routes_send_wear">An die Uhr senden</string>
+    <string name="routes_wear_queued">Route für Wear OS vorgemerkt</string>
+    <string name="routes_wear_error">Route konnte nicht vorgemerkt werden. Prüfe die Google Play-Dienste.</string>
     <string name="routes_follow_this_route">Dieser Route folgen</string>
     <string name="routes_active_follow_toast">Route zum Folgen aktiv</string>
     <string name="routes_rename">Umbenennen</string>

@@ -10,6 +10,9 @@
     <string name="routes_distance_km_format">%1$.2f km</string>
     <string name="routes_ascent_m_format">%1$d m</string>
     <string name="routes_source_collection">Kilde: %1$s · Samling: %2$s</string>
+    <string name="routes_send_wear">Send til uret</string>
+    <string name="routes_wear_queued">Rute i kø til Wear OS</string>
+    <string name="routes_wear_error">Kunne ikke sætte ruten i kø. Tjek Google Play-tjenester.</string>
     <string name="routes_follow_this_route">Følg denne rute</string>
     <string name="routes_active_follow_toast">Rute aktiv til at følge</string>
     <string name="routes_rename">Omdøb</string>

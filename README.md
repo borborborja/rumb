@@ -19,12 +19,19 @@ pensado para ciclismo, running, senderismo y esquí. El nombre viene de la *lín
 - 🌍 **i18n**: 18 idiomas (English base + ca, es, fr, de, it, pt, nl, pl, cs, da, el, fi, ro,
   ru, sv, tr, uk) — añadir un idioma = una carpeta `values-xx/` (paridad: `scripts/check_i18n.py`).
 - ☁️ **Subida a [Endurain](https://github.com/endurain-project/endurain)** con cola offline.
+- ⌚ **[Wear OS 3 y posteriores](docs/wear-os.md)**. Grabación autónoma con GPS y pulso,
+  pantallas por deporte, vueltas y guía por voz, vibración y trazado. El envío posterior
+  al móvil es opcional y está disponible con las ediciones GitHub y Google Play.
 - 🔌 **Modo companion opcional**: si abres Rumb desde el dashboard de OpenTracks
   (`de.dennisguse.opentracks`), visualiza esa grabación en vivo (Dashboard API, protocolos 1-3).
 
 ## Arquitectura
 
-Dos caras en el mismo APK (`applicationId = cat.rumb.app`):
+El teléfono y el reloj se instalan por separado y comparten el identificador `cat.rumb.app`.
+El módulo `:core` contiene la lógica común de grabación, cálculos, seguimiento y avisos.
+`:wearlink` transporta actividades, rutas y confirmaciones con la capa de datos de Wear OS.
+`:wear` contiene las pantallas, el servicio de sensores y la base de datos del reloj.
+El móvil (`:app`) tiene dos puntos de entrada.
 
 | Cara | Punto de entrada | Descripción |
 |------|------------------|-------------|
@@ -51,7 +58,8 @@ APK firmada en [Releases](https://github.com/borborborja/rumb/releases/latest) �
 se instala sobre la versión anterior sin desinstalar. Proceso de publicación: `DEPLOY.md`.
 
 La edición `fdroid` incluye las funciones avanzadas sin suscripciones ni Google Billing.
-Recibe actualizaciones de su repositorio y omite el actualizador de APK y el servidor LAN.
+Recibe actualizaciones de su repositorio y omite el actualizador de APK, el servidor LAN
+y la integración con Google Play Services para Wear OS.
 Su incorporación al catálogo oficial de F-Droid requiere revisión y compilación por F-Droid;
 la receta propuesta está en [`fdroid/cat.rumb.app.yml`](fdroid/cat.rumb.app.yml).
 
@@ -61,7 +69,10 @@ la receta propuesta está en [`fdroid/cat.rumb.app.yml`](fdroid/cat.rumb.app.yml
 export JAVA_HOME=/opt/homebrew/opt/openjdk@17
 ./gradlew :app:assembleGithubDebug        # APK en app/build/outputs/apk/github/debug/
 ./gradlew :app:assembleFdroidDebug       # edición libre para F-Droid
+./gradlew :wear:assembleDebug            # APK en wear/build/outputs/apk/debug/
 ./gradlew :app:testPlayDebugUnitTest :app:testGithubDebugUnitTest :app:testFdroidDebugUnitTest
+./gradlew :core:testDebugUnitTest :wearlink:testDebugUnitTest :wear:testDebugUnitTest
+python3 scripts/check_i18n.py
 ```
 
 Requisitos: JDK 17, Android SDK (compileSdk 36). AGP 8.10 · Kotlin 2.0 · MapLibre 11.

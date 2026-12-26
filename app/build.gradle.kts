@@ -17,8 +17,11 @@ android {
         versionCode = 175
         versionName = "1.90.4"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        manifestPlaceholders["rumbWearListener"] = "cat.rumb.app.wear.PhoneListener"
     }
 
+    // The spoken language may differ from the display locale even during an offline workout.
+    bundle.language.enableSplit = false
     flavorDimensions += "distribution"
     productFlavors {
         create("github") { dimension = "distribution" }
@@ -49,6 +52,8 @@ android {
         getByName("github").java.srcDir("src/libre/java")
         getByName("fdroid").java.srcDirs("src/libre/java", "src/store/java")
         getByName("play").java.srcDir("src/store/java")
+        getByName("github").java.srcDir("src/withWear/java")
+        getByName("play").java.srcDir("src/withWear/java")
     }
 
     // Stable release signing. In CI the keystore is decoded from a secret and its path/passwords
@@ -114,6 +119,13 @@ android {
 }
 
 dependencies {
+    implementation(project(":core"))
+    if (findProject(":wearlink") != null) {
+        "githubImplementation"(project(":wearlink"))
+        "playImplementation"(project(":wearlink"))
+    }
+    androidTestImplementation(libs.android.test.runner)
+    androidTestImplementation(libs.android.test.junit)
     coreLibraryDesugaring(libs.desugar)
 
     implementation(libs.core.ktx)

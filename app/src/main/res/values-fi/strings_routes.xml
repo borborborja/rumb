@@ -10,6 +10,9 @@
     <string name="routes_distance_km_format">%1$.2f km</string>
     <string name="routes_ascent_m_format">%1$d m</string>
     <string name="routes_source_collection">Lähde: %1$s · Kokoelma: %2$s</string>
+    <string name="routes_send_wear">Lähetä kelloon</string>
+    <string name="routes_wear_queued">Reitti jonossa Wear OS:ään</string>
+    <string name="routes_wear_error">Reittiä ei voitu lisätä jonoon. Tarkista Google Play ‑palvelut.</string>
     <string name="routes_follow_this_route">Seuraa tätä reittiä</string>
     <string name="routes_active_follow_toast">Reitti aktiivinen seurattavaksi</string>
     <string name="routes_rename">Nimeä uudelleen</string>

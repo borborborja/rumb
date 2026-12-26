@@ -6,6 +6,9 @@
 .DS_Store
 /build
 /app/build
+/core/build
+/wear/build
+/wearlink/build
 /captures
 .externalNativeBuild
 .cxx

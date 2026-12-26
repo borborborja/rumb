@@ -1,6 +1,7 @@
 package cat.rumb.app.manager.screens
 
 import cat.rumb.app.data.gpx.GpxPoint
+import cat.rumb.app.data.gpx.lineRanges
 import cat.rumb.app.data.map.MapSource
 import cat.rumb.app.data.map.MapStyleFactory
 import cat.rumb.app.data.opentracks.model.GeoPoint
@@ -193,10 +194,9 @@ class RouteEditorController(private val map: MapLibreMap) {
         lastValues = values
         val nonNull = values?.filterNotNull() ?: emptyList()
         if (values == null || nonNull.size < 2 || points.size < 2) {
-            val feature = if (points.size >= 2) {
-                listOf(Feature.fromGeometry(LineString.fromLngLats(points.map { Point.fromLngLat(it.longitude, it.latitude) })))
-            } else {
-                emptyList()
+            val feature = lineRanges(0, points.size) { points[it].segmentStart }.map { range ->
+                val segment = range.map { Point.fromLngLat(points[it].longitude, points[it].latitude) }
+                Feature.fromGeometry(LineString.fromLngLats(segment))
             }
             routeSource?.setGeoJson(FeatureCollection.fromFeatures(feature))
             styleLayer { it.setProperties(PropertyFactory.lineColor("#3A86FF")) }
@@ -206,6 +206,7 @@ class RouteEditorController(private val map: MapLibreMap) {
         val max = nonNull.max()
         val features = mutableListOf<Feature>()
         for (i in 1 until points.size) {
+            if (points[i].segmentStart) continue
             val v = values.getOrNull(i) ?: values.getOrNull(i - 1) ?: continue
             features.add(
                 Feature.fromGeometry(

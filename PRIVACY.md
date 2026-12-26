@@ -1,7 +1,7 @@
 # Política de privacidad de Rumb
 
 **Desarrollador:** micapum
-**Aplicación:** Rumb (`cat.rumb.app`), distribuciones Google Play y F-Droid
+**Aplicación:** Rumb (`cat.rumb.app`), distribuciones Google Play, GitHub y F-Droid
 **Actualización:** 26 de diciembre de 2026
 **Contacto de privacidad y soporte:** [rumb@micapum.net](mailto:rumb@micapum.net)
 
@@ -16,6 +16,16 @@ Si conectas sensores compatibles, puede registrar frecuencia cardíaca, cadencia
 Rumb guarda actividades, rutas, nombres, fechas, vueltas, estadísticas, preferencias y referencias a los sensores vinculados. También puede leer y exportar los archivos de actividad que selecciones. El perfil y el historial de pesajes se guardan en el teléfono; el perfil puede utilizarse para calcular estimaciones de calorías incluidas en las estadísticas y archivos exportados.
 
 Rumb no exige crear una cuenta propia. Las cuentas que utilices para Endurain o WebDAV corresponden al servicio que configures.
+
+## Uso del reloj y envío al teléfono
+
+Wear OS puede grabar una actividad sin el teléfono. Utiliza el GPS, el sensor de frecuencia cardíaca si lo autorizas y, cuando existe, el barómetro. Guarda los puntos, las horas, la altitud, el pulso, las vueltas, los totales y los ajustes de cada deporte en el almacenamiento privado del reloj. El reloj excluye estos datos de la copia de seguridad automática. Las indicaciones habladas usan voces instaladas en el dispositivo.
+
+Al pulsar **Enviar a Rumb**, o al activar el envío automático de un deporte, el reloj pone en cola la actividad, incluido su trazado y las pulsaciones disponibles. El envío automático está desactivado inicialmente. Al elegir **Enviar al reloj** en el móvil, se envían el nombre y el identificador de ruta, el tipo de actividad, el trazado, la altitud, la distancia y el desnivel. Se omiten las horas y las mediciones de pulso, cadencia y potencia del archivo original.
+
+Estas transferencias usan la [capa de datos de Wear OS de Google Play Services](https://developer.android.com/training/wearables/data/overview), que puede utilizar Bluetooth o la infraestructura de Google cuando los dispositivos no están conectados directamente. La edición F-Droid no incluye este enlace. El teléfono confirma una importación mediante un identificador de transferencia. Conserva el identificador y la referencia numérica de la actividad para impedir duplicados incluso si la borras. La recepción por sí sola no inicia una subida a Endurain ni a WebDAV.
+
+Puedes borrar las actividades y rutas locales en cada dispositivo. Borrar una copia no borra la otra. Un envío ya en cola puede completarse después de eliminar la copia del reloj.
 
 ## Compras y suscripciones
 
@@ -50,6 +60,8 @@ Los archivos pueden contener nombre y tipo de actividad, coordenadas, fechas y h
 Al compartir o exportar un archivo mediante otra aplicación, esa aplicación y el destinatario reciben el contenido seleccionado. Los servidores y aplicaciones elegidos gestionan las copias que reciben conforme a su configuración y políticas.
 
 ## Permisos y seguridad
+
+La edición de GitHub permite iniciar el modo escritorio en la red local. Utiliza HTTP sin cifrar. Actívalo únicamente en una red de confianza y ciérralo al terminar. Las ediciones de Play y F-Droid no incluyen este servidor.
 
 Rumb solicita permisos de ubicación para mostrar tu posición y registrar actividades, de Bluetooth para buscar y conectar sensores y de notificaciones para mostrar grabaciones y descargas en curso. Puedes administrar los permisos en los ajustes de Android. Algunas funciones dejan de estar disponibles si retiras el permiso correspondiente.
 
